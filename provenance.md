@@ -96,14 +96,14 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "bytes": 614,
       "license": "CC0-1.0",
       "path": "evidence/docker-solver-image.txt",
-      "sha256": "1f9920afbf8a8feb29e1975faece7e378024a2a6eb927a8aae11e1ec6667984c",
+      "sha256": "4891f7a7da7d643390121c92d5431670b5abbdd04e1dfcb709e1e3f6a9f88c4b",
       "source": "original-synthetic"
     },
     {
-      "bytes": 1047,
+      "bytes": 1045,
       "license": "CC0-1.0",
       "path": "evidence/docker-verifier.txt",
-      "sha256": "6b535316af18e8247279c55342dfc07d272dafeab213150f917653ab58cf2857",
+      "sha256": "427bf148aa2c978a889002cb333eada3933e889be719d9336d9743fb774e75dc",
       "source": "original-synthetic"
     },
     {
@@ -254,52 +254,52 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 587,
+      "bytes": 610,
       "license": "CC0-1.0",
       "path": "runs/m0.json",
-      "sha256": "3191720dd7ec17a1a2d1e75db42c5734b09f026cfee4f7dd66fce618a4a39225",
+      "sha256": "6da3895403f0c8b6e8fc50aa10392cd4ce0e1aa8defea7bb3d8d5048f436dae7",
       "source": "original-synthetic"
     },
     {
-      "bytes": 647,
+      "bytes": 669,
       "license": "CC0-1.0",
       "path": "runs/m1.json",
-      "sha256": "4907b1ab0a00ef007f8aa533a4823d29c9702d3223c17aa8195c6b0bc898e0e5",
+      "sha256": "dc8b1c018717b6834a0e9beddeae4f0b17455374cda4ae81d521a8f042210197",
       "source": "original-synthetic"
     },
     {
-      "bytes": 639,
+      "bytes": 661,
       "license": "CC0-1.0",
       "path": "runs/m2.json",
-      "sha256": "f8b6d50e74d0daba99978e52e512448c90db25c43f4961769acc64006f403c3a",
+      "sha256": "72d2f82ecd303ea7a4eed8dbe8219ee90a4364755702e346bb27a798880d247d",
       "source": "original-synthetic"
     },
     {
-      "bytes": 652,
+      "bytes": 674,
       "license": "CC0-1.0",
       "path": "runs/m3.json",
-      "sha256": "5fbd297a1f36e050263409452b6d5215f22583b2f8b4a3325fad07c7dc81f5e4",
+      "sha256": "f71c912e34f275b65c9e9eab81e27e19de67b0aefa37c188abb79bb663b598b9",
       "source": "original-synthetic"
     },
     {
-      "bytes": 672,
+      "bytes": 695,
       "license": "CC0-1.0",
       "path": "runs/m4.json",
-      "sha256": "e105a109cd8491c3ec0a1bcb310446b3e5f42ba6711554b8eb098a6c680c2c6a",
+      "sha256": "265d8adeafea80fd7bc55675decd1c90515c86b95ddba62ab82db51e80e33fe8",
       "source": "original-synthetic"
     },
     {
-      "bytes": 851,
+      "bytes": 878,
       "license": "CC0-1.0",
       "path": "runs/m5.json",
-      "sha256": "c4333bac92e6e83efb456466e106cd9773ea4859ffac54f692c7693766f2eb48",
+      "sha256": "0c278ff18bc6aa9eabe6f8cb8bf15549bf94d2d2df46d11686b7b3096c535de9",
       "source": "original-synthetic"
     },
     {
-      "bytes": 7954,
+      "bytes": 8209,
       "license": "CC0-1.0",
       "path": "runs/timeline.json",
-      "sha256": "a80795bbbdff1ebf49365eb5745bb23bd86b08c8b1b2ed21d04818d198ed1832",
+      "sha256": "c5733372e58bc12d04bf1ce848dbfc7be31fc0fd5fb64329575ff28b65c80322",
       "source": "original-synthetic"
     },
     {

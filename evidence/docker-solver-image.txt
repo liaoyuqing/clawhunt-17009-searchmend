@@ -7,6 +7,6 @@ RESULT: ﻿{'solution': False, 'tests/hidden': False, 'mutants': False, 'tools/g
 COMMAND: docker run --rm searchmend-17009-solver:1.0 python -m unittest discover -s tests/public -t . -v
 RESULT: exit 0
 ----------------------------------------------------------------------
-Ran 3 tests in 1.333s
+Ran 3 tests in 0.564s
 
 OK

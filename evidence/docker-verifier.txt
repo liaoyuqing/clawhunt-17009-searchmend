@@ -12,7 +12,7 @@ RESULT: exit 0
   "errors": 0,
   "exit_code": 0,
   "patch_apply_method": "python-unified",
-  "seconds": 121.247,
+  "seconds": 64.907,
   "audit": {
     "clean": true,
     "allowed_changed": [
@@ -35,7 +35,7 @@ RESULT: exit 1
   "failures": 0,
   "errors": 68,
   "exit_code": 1,
-  "seconds": 19.78,
+  "seconds": 4.885,
   "audit": {
     "clean": true,
     "allowed_changed": [],
@@ -44,4 +44,4 @@ RESULT: exit 1
   }
 }
 
-Test tail (solution): Ran 27 tests in 119.635s / OK
+Test tail (solution): Ran 27 tests in 64.192s / OK

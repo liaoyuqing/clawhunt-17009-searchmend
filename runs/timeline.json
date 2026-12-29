@@ -9,8 +9,8 @@
     "model": "deepseek-v4.1-flash"
   },
   "started_at": "2026-12-29T12:41:07Z",
-  "finished_at": "2026-12-29T14:46:19Z",
-  "wall_clock_seconds": 7511.8,
+  "finished_at": "2026-12-29T15:31:26Z",
+  "wall_clock_seconds": 10218.8,
   "boundary_method": "Start from the DSH session header createdAt; milestone boundaries derive from artifact timestamps and the first full green hidden run; end is the last recorded session event before this file was generated. Boundaries are wall-clock bookkeeping, not a claim of exclusive effort.",
   "milestones": [
     {
@@ -130,15 +130,15 @@
       "milestone": "M5",
       "name": "验收、变异、试做审计与打包",
       "started_at": "2026-12-29T13:10:51Z",
-      "finished_at": "2026-12-29T14:46:19Z",
-      "duration_seconds": 5728.0,
+      "finished_at": "2026-12-29T15:31:26Z",
+      "duration_seconds": 8435.0,
       "wait_seconds": 0,
       "token_usage": {
-        "input_tokens": 99372,
-        "output_tokens": 105071,
-        "cache_read_tokens": 19298048,
-        "total_tokens": 19502491,
-        "steps": 77
+        "input_tokens": 127252,
+        "output_tokens": 147444,
+        "cache_read_tokens": 34951936,
+        "total_tokens": 35226632,
+        "steps": 119
       },
       "status": "passed",
       "evidence": [
@@ -174,7 +174,7 @@
     },
     {
       "name": "docker_verifier_solution",
-      "seconds": 121.247,
+      "seconds": 64.907,
       "note": "grader runtime inside verifier image"
     },
     {
@@ -185,11 +185,11 @@
   ],
   "token_usage": {
     "build_session": {
-      "input_tokens": 150363,
-      "output_tokens": 210664,
-      "cache_read_tokens": 23555072,
-      "total_tokens": 23916099,
-      "steps": 119
+      "input_tokens": 178243,
+      "output_tokens": 253037,
+      "cache_read_tokens": 39208960,
+      "total_tokens": 39640240,
+      "steps": 161
     },
     "model_trial": {
       "input_tokens": 102525,
