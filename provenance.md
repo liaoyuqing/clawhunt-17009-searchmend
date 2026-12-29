@@ -86,10 +86,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 524,
+      "bytes": 501,
       "license": "CC0-1.0",
       "path": "evidence/audit-reference.json",
-      "sha256": "fe0bdb187b3c761dec6a6378fe4db69c11728d97100c8b756359c6bad159ca94",
+      "sha256": "3d51cb697c362a846e8134b0b975ebea79e8162cf9e6c8946efbefcb2ddf52fe",
       "source": "original-synthetic"
     },
     {
@@ -107,17 +107,17 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 2932,
+      "bytes": 2913,
       "license": "CC0-1.0",
       "path": "evidence/grade-empty.json",
-      "sha256": "d6fb589675785800d97bca7f61c5192367fbca668dce3622298aeef8291cb7c9",
+      "sha256": "3e28bd3665d8a9bf064f6eae31773961a4ee1643003b77cd8fab564fb174a320",
       "source": "original-synthetic"
     },
     {
-      "bytes": 3568,
+      "bytes": 3543,
       "license": "CC0-1.0",
       "path": "evidence/grade-solution.json",
-      "sha256": "d15b4e5389b6629b1767541b36a4efb50d78b435a56f9b849b672eed8013f01e",
+      "sha256": "1e12184bdbc5965c5e3fe5faff7eaa6898d402e059e1e1a17ab356b825db6cf2",
       "source": "original-synthetic"
     },
     {
@@ -240,10 +240,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 3774,
+      "bytes": 3651,
       "license": "CC0-1.0",
       "path": "mutants/results.json",
-      "sha256": "2e0f8f5879b0566a89ae7bc96ef2ae1044f52129ae93516e1eb4af93db70e334",
+      "sha256": "57a6c0ed1a3faa313e7085b0d266f3764d654b191d0e02c4f5c61a20a5ef30c2",
       "source": "original-synthetic"
     },
     {
@@ -254,52 +254,52 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 610,
+      "bytes": 587,
       "license": "CC0-1.0",
       "path": "runs/m0.json",
-      "sha256": "6da3895403f0c8b6e8fc50aa10392cd4ce0e1aa8defea7bb3d8d5048f436dae7",
+      "sha256": "3191720dd7ec17a1a2d1e75db42c5734b09f026cfee4f7dd66fce618a4a39225",
       "source": "original-synthetic"
     },
     {
-      "bytes": 669,
+      "bytes": 647,
       "license": "CC0-1.0",
       "path": "runs/m1.json",
-      "sha256": "dc8b1c018717b6834a0e9beddeae4f0b17455374cda4ae81d521a8f042210197",
+      "sha256": "4907b1ab0a00ef007f8aa533a4823d29c9702d3223c17aa8195c6b0bc898e0e5",
       "source": "original-synthetic"
     },
     {
-      "bytes": 661,
+      "bytes": 639,
       "license": "CC0-1.0",
       "path": "runs/m2.json",
-      "sha256": "72d2f82ecd303ea7a4eed8dbe8219ee90a4364755702e346bb27a798880d247d",
+      "sha256": "f8b6d50e74d0daba99978e52e512448c90db25c43f4961769acc64006f403c3a",
       "source": "original-synthetic"
     },
     {
-      "bytes": 674,
+      "bytes": 652,
       "license": "CC0-1.0",
       "path": "runs/m3.json",
-      "sha256": "f71c912e34f275b65c9e9eab81e27e19de67b0aefa37c188abb79bb663b598b9",
+      "sha256": "5fbd297a1f36e050263409452b6d5215f22583b2f8b4a3325fad07c7dc81f5e4",
       "source": "original-synthetic"
     },
     {
-      "bytes": 695,
+      "bytes": 672,
       "license": "CC0-1.0",
       "path": "runs/m4.json",
-      "sha256": "265d8adeafea80fd7bc55675decd1c90515c86b95ddba62ab82db51e80e33fe8",
+      "sha256": "e105a109cd8491c3ec0a1bcb310446b3e5f42ba6711554b8eb098a6c680c2c6a",
       "source": "original-synthetic"
     },
     {
-      "bytes": 876,
+      "bytes": 851,
       "license": "CC0-1.0",
       "path": "runs/m5.json",
-      "sha256": "cbb724eda1be36e0aa3db67c5c62341cec173f032d48ba608e569ec2f9159249",
+      "sha256": "c4333bac92e6e83efb456466e106cd9773ea4859ffac54f692c7693766f2eb48",
       "source": "original-synthetic"
     },
     {
-      "bytes": 8207,
+      "bytes": 7954,
       "license": "CC0-1.0",
       "path": "runs/timeline.json",
-      "sha256": "7e6a224f836790475309d64866be1fdee36956acb6aa8565072d0670f194a029",
+      "sha256": "a80795bbbdff1ebf49365eb5745bb23bd86b08c8b1b2ed21d04818d198ed1832",
       "source": "original-synthetic"
     },
     {
@@ -324,10 +324,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 404,
+      "bytes": 392,
       "license": "MIT",
       "path": "searchmend/checks.py",
-      "sha256": "2d2b12c2be7396eff4c6e2a9c30f913e048896ea853a9655778288be89232091",
+      "sha256": "30a697c7065b735806195ed10074fed79ec62fa7f46422ba7a189e3037cff829",
       "source": "original-synthetic"
     },
     {
@@ -345,10 +345,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 300,
+      "bytes": 293,
       "license": "MIT",
       "path": "searchmend/diagnose.py",
-      "sha256": "93096d1c8b13f7e18cd0933ce0355d83fb43f74f8559a0430d93f6db99aee56a",
+      "sha256": "30a0546cf445a1ae7a4d1c5fd71681d9336039c7ab7862b48678508b0f019899",
       "source": "original-synthetic"
     },
     {
@@ -366,10 +366,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 507,
+      "bytes": 493,
       "license": "MIT",
       "path": "searchmend/repair.py",
-      "sha256": "7737721333564ae778aefb430ce25cb77c247e914b18864f614723827479836d",
+      "sha256": "693ab9449920c0ea40e679a907ebdb484297871956825a8607aaaf03dc0dd87c",
       "source": "original-synthetic"
     },
     {
@@ -530,7 +530,7 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "bytes": 3127,
       "license": "CC0-1.0",
       "path": "tools/starter_manifest.json",
-      "sha256": "3489b987195e5d4dd820f7210cb16805a5aac305e0570466f67778dd7c5a9948",
+      "sha256": "0e6781b139e06d876e85d7001bbac4f04b0526360aea203fd7a70a0f9280aaac",
       "source": "original-synthetic"
     },
     {
@@ -541,10 +541,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 495,
+      "bytes": 472,
       "license": "CC0-1.0",
       "path": "trials/trial-01/audit-trial.json",
-      "sha256": "9072cd973c73bafb4a947834f05921c31b47a9fd797190dbabab2b55a4841223",
+      "sha256": "df206b639cbee72238e2d86357886a5c7597d610a352d9b91fe66867cfd61ae0",
       "source": "original-synthetic"
     },
     {
@@ -807,10 +807,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 404,
+      "bytes": 392,
       "license": "MIT",
       "path": "trials/trial-01/starter/searchmend/checks.py",
-      "sha256": "2d2b12c2be7396eff4c6e2a9c30f913e048896ea853a9655778288be89232091",
+      "sha256": "30a697c7065b735806195ed10074fed79ec62fa7f46422ba7a189e3037cff829",
       "source": "original-synthetic"
     },
     {
@@ -828,10 +828,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 300,
+      "bytes": 293,
       "license": "MIT",
       "path": "trials/trial-01/starter/searchmend/diagnose.py",
-      "sha256": "93096d1c8b13f7e18cd0933ce0355d83fb43f74f8559a0430d93f6db99aee56a",
+      "sha256": "30a0546cf445a1ae7a4d1c5fd71681d9336039c7ab7862b48678508b0f019899",
       "source": "original-synthetic"
     },
     {
@@ -849,10 +849,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 507,
+      "bytes": 493,
       "license": "MIT",
       "path": "trials/trial-01/starter/searchmend/repair.py",
-      "sha256": "7737721333564ae778aefb430ce25cb77c247e914b18864f614723827479836d",
+      "sha256": "693ab9449920c0ea40e679a907ebdb484297871956825a8607aaaf03dc0dd87c",
       "source": "original-synthetic"
     },
     {
