@@ -9,8 +9,8 @@
     "model": "deepseek-v4.1-flash"
   },
   "started_at": "2026-12-29T12:41:07Z",
-  "finished_at": "2026-12-29T15:31:54Z",
-  "wall_clock_seconds": 10246.5,
+  "finished_at": "2026-12-29T15:32:07Z",
+  "wall_clock_seconds": 10260.0,
   "boundary_method": "Start from the DSH session header createdAt; milestone boundaries derive from artifact timestamps and the first full green hidden run; end is the last recorded session event before this file was generated. Boundaries are wall-clock bookkeeping, not a claim of exclusive effort.",
   "milestones": [
     {
@@ -130,8 +130,8 @@
       "milestone": "M5",
       "name": "验收、变异、试做审计与打包",
       "started_at": "2026-12-29T13:10:51Z",
-      "finished_at": "2026-12-29T15:31:54Z",
-      "duration_seconds": 8463.0,
+      "finished_at": "2026-12-29T15:32:07Z",
+      "duration_seconds": 8476.0,
       "wait_seconds": 0,
       "token_usage": {
         "input_tokens": 127989,
@@ -185,11 +185,11 @@
   ],
   "token_usage": {
     "build_session": {
-      "input_tokens": 178980,
-      "output_tokens": 254133,
-      "cache_read_tokens": 40020224,
-      "total_tokens": 40453337,
-      "steps": 163
+      "input_tokens": 179277,
+      "output_tokens": 254885,
+      "cache_read_tokens": 40427264,
+      "total_tokens": 40861426,
+      "steps": 164
     },
     "model_trial": {
       "input_tokens": 102525,

@@ -3,8 +3,8 @@
   "milestone": "M5",
   "name": "验收、变异、试做审计与打包",
   "started_at": "2026-12-29T13:10:51Z",
-  "finished_at": "2026-12-29T15:31:54Z",
-  "duration_seconds": 8463.0,
+  "finished_at": "2026-12-29T15:32:07Z",
+  "duration_seconds": 8476.0,
   "wait_seconds": 0,
   "token_usage": {
     "input_tokens": 127989,
