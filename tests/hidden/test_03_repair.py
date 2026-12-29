@@ -1,9 +1,9 @@
-"""AC2: reference-independent grading of repair success, metrics and evidence."""
+﻿"""AC2: reference-independent grading of repair success, metrics and evidence."""
 from __future__ import annotations
 
 import unittest
 
-from support import (
+from tests.hidden.support import (
     DATA, EXPECTED, SEED_AUDIT_KINDS, ensure_data, read_json, repaired, sha256_file,
 )
 from searchmend.archive import load_manifest, parse_ts, read_audit

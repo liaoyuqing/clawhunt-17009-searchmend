@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import os
 import re
@@ -36,39 +37,21 @@ def prepare_workspace(patch: Path) -> Path:
     return work
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mutants", default=str(REPO_ROOT / "mutants" / "mutants.json"))
-    parser.add_argument("--patch", default=str(REPO_ROOT / "solution" / "reference.patch"))
-    parser.add_argument("--data", default=str(REPO_ROOT / ".data" / "archives"))
-    parser.add_argument("--out", default=str(REPO_ROOT / "mutants" / "results.json"))
-    parser.add_argument("--log-dir", default=str(REPO_ROOT / "mutants" / "logs"))
-    parser.add_argument("--only")
-    args = parser.parse_args(argv)
-    spec = json.loads(Path(args.mutants).read_text(encoding="utf-8"))
-    data_dir = Path(args.data)
-    if not (data_dir / "index.json").exists():
-        subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "gen_archives.py"), "--out", str(data_dir)], cwd=REPO_ROOT, check=True)
-    log_dir = Path(args.log_dir)
-    log_dir.mkdir(parents=True, exist_ok=True)
-    results = []
-    started_all = time.monotonic()
-    for mutant in spec["mutants"]:
-        if args.only and mutant["id"] != args.only:
-            continue
-        record = {
-            "id": mutant["id"],
-            "name": mutant["name"],
-            "target": mutant["target"],
-            "description": mutant["description"],
-            "applied": False,
-            "killed": False,
-            "exit_code": None,
-            "tests_run": 0,
-            "failures": 0,
-            "errors": 0,
-        }
-        work = prepare_workspace(Path(args.patch))
+def run_one(mutant: dict, patch: str, data_dir: Path, log_dir: Path) -> dict:
+    record = {
+        "id": mutant["id"],
+        "name": mutant["name"],
+        "target": mutant["target"],
+        "description": mutant["description"],
+        "applied": False,
+        "killed": False,
+        "exit_code": None,
+        "tests_run": 0,
+        "failures": 0,
+        "errors": 0,
+    }
+    work = prepare_workspace(Path(patch))
+    try:
         target = work / mutant["target"]
         text = target.read_text(encoding="utf-8")
         for replacement in mutant["replacements"]:
@@ -102,12 +85,40 @@ def main(argv=None) -> int:
             record["killed"] = proc.returncode != 0 and (record["failures"] + record["errors"]) > 0
             log_path = log_dir / "{}.log".format(mutant["id"])
             log_path.write_text(output, encoding="utf-8")
-            record["log"] = str(log_path.relative_to(REPO_ROOT))
-        results.append(record)
+            record["log"] = log_path.relative_to(REPO_ROOT).as_posix()
+    finally:
         shutil.rmtree(work.parent, ignore_errors=True)
-        print("{} {} killed={} tests={} failures={} errors={}".format(
-            record["id"], record["name"], record["killed"], record["tests_run"], record["failures"], record["errors"]
-        ), flush=True)
+    return record
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mutants", default=str(REPO_ROOT / "mutants" / "mutants.json"))
+    parser.add_argument("--patch", default=str(REPO_ROOT / "solution" / "reference.patch"))
+    parser.add_argument("--data", default=str(REPO_ROOT / ".data" / "archives"))
+    parser.add_argument("--out", default=str(REPO_ROOT / "mutants" / "results.json"))
+    parser.add_argument("--log-dir", default=str(REPO_ROOT / "mutants" / "logs"))
+    parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--only")
+    args = parser.parse_args(argv)
+    spec = json.loads(Path(args.mutants).read_text(encoding="utf-8"))
+    mutants = [m for m in spec["mutants"] if not args.only or m["id"] == args.only]
+    data_dir = Path(args.data).resolve()
+    if not (data_dir / "index.json").exists():
+        subprocess.run([sys.executable, str(REPO_ROOT / "tools" / "gen_archives.py"), "--out", str(data_dir)], cwd=REPO_ROOT, check=True)
+    log_dir = Path(args.log_dir)
+    log_dir.mkdir(parents=True, exist_ok=True)
+    started_all = time.monotonic()
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
+        futures = {pool.submit(run_one, mutant, args.patch, data_dir, log_dir): mutant for mutant in mutants}
+        for future in concurrent.futures.as_completed(futures):
+            record = future.result()
+            results.append(record)
+            print("{} {} killed={} tests={} failures={} errors={}".format(
+                record["id"], record["name"], record["killed"], record["tests_run"], record["failures"], record["errors"]
+            ), flush=True)
+    results.sort(key=lambda item: item["id"])
     killed = sum(1 for item in results if item["killed"])
     summary = {
         "schema": "searchmend-mutation-results-v1",
@@ -115,6 +126,7 @@ def main(argv=None) -> int:
         "killed": killed,
         "survived": [item["id"] for item in results if not item["killed"]],
         "applied": sum(1 for item in results if item["applied"]),
+        "jobs": max(1, args.jobs),
         "seconds": round(time.monotonic() - started_all, 3),
         "mutants": results,
     }

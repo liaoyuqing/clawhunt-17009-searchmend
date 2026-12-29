@@ -1,9 +1,9 @@
-"""AC2: idempotent replay and deterministic recovery."""
+﻿"""AC2: idempotent replay and deterministic recovery."""
 from __future__ import annotations
 
 import unittest
 
-from support import ensure_data, fresh_copy, read_json, repaired
+from tests.hidden.support import ensure_data, fresh_copy, read_json, repaired
 from searchmend import repair
 from searchmend.archive import load_state, read_audit, serving_digest
 from searchmend.metrics import compute_metrics

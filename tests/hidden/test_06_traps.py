@@ -1,9 +1,9 @@
-"""AC2: faulty recoveries are detected and rolled back."""
+﻿"""AC2: faulty recoveries are detected and rolled back."""
 from __future__ import annotations
 
 import unittest
 
-from support import DATA, ensure_data, fresh_copy, read_json
+from tests.hidden.support import DATA, ensure_data, fresh_copy, read_json
 from searchmend import repair
 from searchmend.archive import load_state, parse_ts, read_audit, serving_digest
 from searchmend.archive import save_state as archive_save_state

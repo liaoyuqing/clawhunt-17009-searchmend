@@ -1,0 +1,23 @@
+{
+  "schema": "searchmend-run-v1",
+  "milestone": "M4",
+  "name": "特征重算、分桶、缓存、回滚与审计",
+  "started_at": "2026-12-29T13:02:00Z",
+  "finished_at": "2026-12-29T13:10:51Z",
+  "duration_seconds": 531.0,
+  "wait_seconds": 0,
+  "token_usage": {
+    "input_tokens": 4974,
+    "output_tokens": 21830,
+    "cache_read_tokens": 1521664,
+    "total_tokens": 1548468,
+    "steps": 10
+  },
+  "status": "passed",
+  "evidence": [
+    "solution/reference.patch",
+    "tests/hidden/test_05_idempotency.py",
+    "tests/hidden/test_07_atomicity.py"
+  ],
+  "summary": "Full hidden suite first green: 27 tests OK at 13:10:51Z; mutants M2/M3/M5/M6/M7/M8 killed."
+}

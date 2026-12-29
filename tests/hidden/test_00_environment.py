@@ -1,4 +1,4 @@
-"""AC1: deterministic, offline, reproducibly generated task environment."""
+﻿"""AC1: deterministic, offline, reproducibly generated task environment."""
 from __future__ import annotations
 
 import hashlib
@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from support import DATA, EXPECTED, REPO_ROOT, ensure_data
+from tests.hidden.support import DATA, EXPECTED, REPO_ROOT, ensure_data
 from searchmend.contract import CHECK_IDS
 
 

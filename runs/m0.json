@@ -1,0 +1,23 @@
+{
+  "schema": "searchmend-run-v1",
+  "milestone": "M0",
+  "name": "冻结基线",
+  "started_at": "2026-12-29T12:41:08Z",
+  "finished_at": "2026-12-29T12:48:24Z",
+  "duration_seconds": 436.0,
+  "wait_seconds": 0,
+  "token_usage": {
+    "input_tokens": 33643,
+    "output_tokens": 42472,
+    "cache_read_tokens": 1189376,
+    "total_tokens": 1265491,
+    "steps": 19
+  },
+  "status": "passed",
+  "evidence": [
+    "docs/CONTRACT.md",
+    "instruction.md",
+    "TASK.md"
+  ],
+  "summary": "Requirement snapshot read; starter API contract and archive schema frozen; git baseline exists."
+}

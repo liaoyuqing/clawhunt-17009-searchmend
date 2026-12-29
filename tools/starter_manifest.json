@@ -1,0 +1,86 @@
+{
+  "files": {
+    "DATA_LICENSE": {
+      "bytes": 896,
+      "sha256": "6e17ab43056a49606d049fb7e51fdccb2b0829711237ccb04a29951e01b90fec"
+    },
+    "LICENSE": {
+      "bytes": 1093,
+      "sha256": "b7f8733fdb3e45184c4ccd65348f06c279ed325f772c389b56c9c03cf25aa288"
+    },
+    "TASK.md": {
+      "bytes": 1675,
+      "sha256": "a9c53d490d47a1fc55c8e19ba3fcfecf962da142ba0ab5931b260664074b3bc3"
+    },
+    "docs/CONTRACT.md": {
+      "bytes": 11985,
+      "sha256": "a83a83666843410fec75a33ba50ed7dd87539dc1872b12495bab9bd8aca3fda1"
+    },
+    "instruction.md": {
+      "bytes": 4644,
+      "sha256": "832e119a692032c1c52b2d30a5da7a99f78e781e7f843c03a19a94f6349fb816"
+    },
+    "searchmend/__init__.py": {
+      "bytes": 116,
+      "sha256": "73cea293f5f87a79a7057faddb408f8f91d3b4d8acccd3f84bd81f94d2fa68b8"
+    },
+    "searchmend/__main__.py": {
+      "bytes": 52,
+      "sha256": "ae9d3fa3d68fbb9e2eef85d72a7adc715357d317eb9d08ff860c2b15d320b01d"
+    },
+    "searchmend/archive.py": {
+      "bytes": 4480,
+      "sha256": "c74e726806db3b1c7e16b79a719293067e3c2efab4b721353dfefac44d36914e"
+    },
+    "searchmend/checks.py": {
+      "bytes": 404,
+      "sha256": "2d2b12c2be7396eff4c6e2a9c30f913e048896ea853a9655778288be89232091"
+    },
+    "searchmend/cli.py": {
+      "bytes": 1332,
+      "sha256": "5d85f4d046c0343f5818ed59ba8653849edd1465e0e2dd1c02ec9289c6cba263"
+    },
+    "searchmend/contract.py": {
+      "bytes": 1437,
+      "sha256": "b4303530d299a546326a808c252c284c39ff29c163d15a34f886db3c36ab9750"
+    },
+    "searchmend/diagnose.py": {
+      "bytes": 300,
+      "sha256": "93096d1c8b13f7e18cd0933ce0355d83fb43f74f8559a0430d93f6db99aee56a"
+    },
+    "searchmend/hashing.py": {
+      "bytes": 496,
+      "sha256": "a79a5964609b7aaf8113256b253ef7dea181023b376b0edd621ee511b06ab695"
+    },
+    "searchmend/metrics.py": {
+      "bytes": 6184,
+      "sha256": "165f74419d4e9a3f8f0ee919d5e1223cbbfea4a6f91d987b8248741bd8966e7d"
+    },
+    "searchmend/repair.py": {
+      "bytes": 507,
+      "sha256": "7737721333564ae778aefb430ce25cb77c247e914b18864f614723827479836d"
+    },
+    "task.toml": {
+      "bytes": 1186,
+      "sha256": "8e24884a2038baaed601314a17934c663c6d89fa22c03a97f1c34e7923118c18"
+    },
+    "tests/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tests/public/__init__.py": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "tests/public/test_smoke.py": {
+      "bytes": 2363,
+      "sha256": "208c396e4c77922c22d904afcaea6a3f1f70de1ca2a6586999ce1760ad1539bb"
+    },
+    "tools/gen_archives.py": {
+      "bytes": 14751,
+      "sha256": "2e29efbd61d0550938c53371bae4c76b40725bf9a45d7e84f2d64853b9a677ea"
+    }
+  },
+  "note": "Frozen hashes of solver-visible starter files. grade.py audits the candidate against this manifest before running hidden tests; only searchmend/checks.py, diagnose.py and repair.py may change.",
+  "schema": "searchmend-starter-manifest-v1"
+}

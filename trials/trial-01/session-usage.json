@@ -1,0 +1,23 @@
+{
+  "session_id": "165458ec-4a9c-4891-8317-77ba31036a61",
+  "parent_session": "66ce4216-1054-4021-ba94-98d8aac58a6d",
+  "cwd": "<local-path>",
+  "model_request": {
+    "provider": "cw-workbuddy",
+    "model": "deepseek-v4.1-flash",
+    "reasoningEffort": "high"
+  },
+  "started_at": "2026-12-29T13:20:16.437000Z",
+  "finished_at": "2026-12-29T14:00:59.338000Z",
+  "duration_seconds": 2442.9,
+  "usage": {
+    "input_tokens": 102525,
+    "output_tokens": 120063,
+    "cache_read_tokens": 2021120,
+    "total_tokens": 2243708,
+    "steps": 33,
+    "requests": 1
+  },
+  "events": 333,
+  "request_id": null
+}

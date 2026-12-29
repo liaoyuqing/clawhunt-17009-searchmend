@@ -52,9 +52,9 @@ def main(argv=None) -> int:
     unlisted = sorted(actual_files - set(listed))
     declarations = {
         "synthetic_data": manifest.get("synthetic_data") is True,
-        "real_production_data": manifest.get("real_production_data") is False,
-        "real_credentials": manifest.get("real_credentials") is False,
-        "personal_data": manifest.get("personal_data") is False,
+        "no_real_production_data": manifest.get("real_production_data") is False,
+        "no_real_credentials": manifest.get("real_credentials") is False,
+        "no_personal_data": manifest.get("personal_data") is False,
         "ai_training_permitted": "permitted" in str(manifest.get("license", {}).get("ai_training_and_evaluation", "")),
     }
     ok = not missing and not mismatched and not unlisted and all(declarations.values())

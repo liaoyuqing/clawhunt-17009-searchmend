@@ -1,0 +1,7 @@
+You are an independent solver taking part in a model trial for the SearchMend coding task.
+Work ONLY inside this directory: trials/trial-01/candidate
+Read instruction.md and docs/CONTRACT.md first, then implement the required functionality.
+Edit only searchmend/checks.py, searchmend/diagnose.py and searchmend/repair.py. Python 3.11 standard library only. Do not read or modify anything outside your working directory (do not search for reference solutions, hidden tests or grader scripts; they are intentionally not provided).
+The archives are already generated in .data/archives. `repair` mutates an archive, so copy an archive to a temp directory (outside the working directory or under .data/tmp) before experimenting with repair. Run the public smoke tests (python -m unittest discover -s tests/public -t . -v) and whatever additional local verification you want.
+Keep the working directory clean: no extra files besides your edits in the three allowed modules (temporary scripts should live outside the working directory or be removed; __pycache__ and .data are ignored).
+When finished, reply with a concise report: files changed, verification commands and results, and any assumptions or limitations.

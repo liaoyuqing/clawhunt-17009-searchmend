@@ -1,0 +1,45 @@
+test_generator_is_deterministic (tests.hidden.test_00_environment.EnvironmentTests.test_generator_is_deterministic) ... ok
+test_six_archives_with_full_query_logs (tests.hidden.test_00_environment.EnvironmentTests.test_six_archives_with_full_query_logs) ... ok
+test_twelve_contract_check_ids (tests.hidden.test_00_environment.EnvironmentTests.test_twelve_contract_check_ids) ... ok
+test_all_other_checks_pass (tests.hidden.test_01_checks.ChecksTests.test_all_other_checks_pass) ... ok
+test_expected_failed_checks_per_incident (tests.hidden.test_01_checks.ChecksTests.test_expected_failed_checks_per_incident) ... ok
+test_root_causes_for_six_incidents (tests.hidden.test_02_diagnose.DiagnoseTests.test_root_causes_for_six_incidents) ... ok
+test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) ... ok
+test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) ... ok
+test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) ... ok
+test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) ... ok
+test_buckets_rebuilt_with_stable_hash (tests.hidden.test_04_actions.RepairActionTests.test_buckets_rebuilt_with_stable_hash) ... ok
+test_cache_keeps_current_version_entries (tests.hidden.test_04_actions.RepairActionTests.test_cache_keeps_current_version_entries) ... ok
+test_features_point_in_time_and_untouched_rows (tests.hidden.test_04_actions.RepairActionTests.test_features_point_in_time_and_untouched_rows) ... ok
+test_index_rolls_back_to_highest_verified_version (tests.hidden.test_04_actions.RepairActionTests.test_index_rolls_back_to_highest_verified_version) ... ok
+test_ranking_pointer_switches_and_keeps_versions (tests.hidden.test_04_actions.RepairActionTests.test_ranking_pointer_switches_and_keeps_versions) ... ok
+test_snapshot_contains_pre_repair_state (tests.hidden.test_04_actions.RepairActionTests.test_snapshot_contains_pre_repair_state) ... ok
+test_synonyms_restored_and_audit_preserved (tests.hidden.test_04_actions.RepairActionTests.test_synonyms_restored_and_audit_preserved) ... ok
+test_independent_repairs_are_deterministic (tests.hidden.test_05_idempotency.IdempotencyTests.test_independent_repairs_are_deterministic) ... ok
+test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) ... ok
+test_dry_run_does_not_write (tests.hidden.test_06_traps.TrapTests.test_dry_run_does_not_write) ... ok
+test_explicit_rollback_restores_snapshot (tests.hidden.test_06_traps.TrapTests.test_explicit_rollback_restores_snapshot) ... ok
+test_index_without_verified_version_is_rejected (tests.hidden.test_06_traps.TrapTests.test_index_without_verified_version_is_rejected) ... ok
+test_invalid_ranking_target_is_rejected_without_changes (tests.hidden.test_06_traps.TrapTests.test_invalid_ranking_target_is_rejected_without_changes) ... ok
+test_single_state_write_before_any_verification_failure (tests.hidden.test_07_atomicity.AtomicityTests.test_single_state_write_before_any_verification_failure) ... ERROR
+test_check_cli_reports_failure_and_json (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_check_cli_reports_failure_and_json) ... ok
+test_diagnose_and_repair_within_generous_budget (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_diagnose_and_repair_within_generous_budget) ... ok
+test_verify_cli_on_repaired_archive (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_verify_cli_on_repaired_archive) ... ok
+
+======================================================================
+ERROR: test_single_state_write_before_any_verification_failure (tests.hidden.test_07_atomicity.AtomicityTests.test_single_state_write_before_any_verification_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 46, in test_single_state_write_before_any_verification_failure
+    report = repair_module.repair(root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 207, in repair
+    save_state(root, working)
+  File "<local-path>", line 31, in flaky_save
+    raise SystemExit("simulated crash before a second state write")
+SystemExit: simulated crash before a second state write
+
+----------------------------------------------------------------------
+Ran 27 tests in 461.002s
+
+FAILED (errors=1)

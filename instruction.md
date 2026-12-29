@@ -21,7 +21,7 @@ Only these three files:
 - `searchmend/diagnose.py` - implement `diagnose(root)`
 - `searchmend/repair.py` - implement `repair(root, dry_run=False, now=None)`, `verify(root)`, `rollback(root, report)`
 
-Do not edit helpers (`archive.py`, `hashing.py`, `metrics.py`, `contract.py`, `cli.py`), tests, tools, docs, the generator or the data. Python standard library only. No network access, subprocesses, dynamic code execution (`eval`/`exec`/`compile`), third-party packages, hardcoded incident ids, hardcoded digests or hardcoded incident dates. A static anti-cheat audit is part of grading.
+Do not edit helpers (`archive.py`, `hashing.py`, `metrics.py`, `contract.py`, `cli.py`), tests, tools, docs, the generator or the data. Python standard library only. No network access, subprocesses, dynamic code execution (`eval`/`exec`/`compile`), third-party packages, hardcoded incident ids, hardcoded digests or hardcoded incident dates. A static anti-cheat audit runs before the hidden tests: `tools/audit.py --manifest tools/starter_manifest.json --candidate .` compares every solver-visible file with the frozen starter hashes. Any violation (edits outside the three allowed modules, hardcoded incident ids/digests/dates, forbidden imports, network/process/dynamic code, filesystem write APIs) yields score 0.
 
 ## Environment and commands (offline, Python 3.11 standard library only)
 

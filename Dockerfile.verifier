@@ -1,0 +1,15 @@
+# Verifier image: contains hidden tests, grader, reference patch and mutation tooling.
+# The Harbor verifier overlays the solver workspace before running `python tools/grade.py`.
+FROM python:3.11-slim@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/workspace
+
+WORKDIR /workspace
+COPY . /workspace
+
+RUN python tools/gen_archives.py --out /workspace/.data/archives \
+    && python -m unittest discover -s tests/public -t . -v
+
+CMD ["python", "tools/grade.py"]

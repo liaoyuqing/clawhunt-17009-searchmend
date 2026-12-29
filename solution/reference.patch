@@ -1,0 +1,488 @@
+diff --git a/searchmend/checks.py b/searchmend/checks.py
+index ad91c96..2d26529 100644
+--- a/searchmend/checks.py
++++ b/searchmend/checks.py
+@@ -1,12 +1,164 @@
+-"""SearchMend health checks. Implement the 12 checks from docs/CONTRACT.md."""
++"""Reference implementation of the twelve SearchMend health checks."""
+ from __future__ import annotations
+ 
++from .archive import entries_digest, iter_queries, load_manifest, load_state, parse_ts
+ from .contract import CHECK_IDS
++from .hashing import stable_bucket
++
++
++def _result(check_id, passed, detail, evidence=None):
++    return {"id": check_id, "passed": bool(passed), "detail": detail, "evidence": evidence or {}}
+ 
+ 
+ def run_checks(root) -> list:
+-    """Return 12 check results in CHECK_IDS order.
++    manifest = load_manifest(root)
++    state = load_state(root)
++    window_start = parse_ts(manifest["window"]["start"])
++    window_end = parse_ts(manifest["window"]["end"])
++    approved = manifest["approved"]
++    results = {}
++
++    index = state.get("index", {})
++    current_version = index.get("current_version")
++    current = index.get("versions", {}).get(current_version)
++    publish_ok = bool(current) and current.get("publish_complete") is True
++    results["index.publish_complete"] = _result(
++        "index.publish_complete",
++        publish_ok,
++        "current index version {} publish_complete={}".format(current_version, (current or {}).get("publish_complete")),
++        {"current_version": current_version, "publish_complete": (current or {}).get("publish_complete")},
++    )
++    shards = (current or {}).get("shards") or []
++    bad_shards = [s.get("shard") for s in shards if s.get("checksum") != s.get("expected_checksum")]
++    results["index.shard_checksums"] = _result(
++        "index.shard_checksums",
++        bool(shards) and not bad_shards,
++        "shard checksum mismatches: {}".format(bad_shards),
++        {"bad_shards": bad_shards, "shard_count": len(shards)},
++    )
++
++    synonyms = state.get("synonyms", {})
++    approved_synonyms = approved["synonyms"]
++    current_synonyms = synonyms.get("current_version")
++    results["synonyms.current_version_approved"] = _result(
++        "synonyms.current_version_approved",
++        current_synonyms == approved_synonyms["version"],
++        "current synonym version {} vs approved {}".format(current_synonyms, approved_synonyms["version"]),
++        {"current_version": current_synonyms, "approved_version": approved_synonyms["version"]},
++    )
++    digest = entries_digest(synonyms.get("entries"))
++    results["synonyms.entries_match_digest"] = _result(
++        "synonyms.entries_match_digest",
++        digest == approved_synonyms["digest"],
++        "synonym entries digest {} vs approved {}".format(digest[:12], approved_synonyms["digest"][:12]),
++        {"digest": digest, "approved_digest": approved_synonyms["digest"]},
++    )
++
++    features = state.get("features", {})
++    try:
++        watermark = parse_ts(features.get("watermark"))
++        watermark_ok = watermark >= window_end
++    except (TypeError, ValueError):
++        watermark = None
++        watermark_ok = False
++    results["features.watermark_covers_window"] = _result(
++        "features.watermark_covers_window",
++        watermark_ok,
++        "feature watermark {} vs window end {}".format(features.get("watermark"), manifest["window"]["end"]),
++        {"watermark": features.get("watermark"), "window_end": manifest["window"]["end"]},
++    )
++    max_lag = int(manifest.get("feature_policy", {}).get("max_lag_seconds", 900))
++    rows = features.get("rows", {})
++    missing = 0
++    out_of_window = 0
++    for query in iter_queries(root):
++        qts = parse_ts(query["ts"])
++        row = rows.get(query["query_id"])
++        if not row or row.get("computed") is not True:
++            missing += 1
++            continue
++        try:
++            as_of = parse_ts(row.get("as_of"))
++        except (TypeError, ValueError):
++            out_of_window += 1
++            continue
++        if not (qts.timestamp() - max_lag <= as_of.timestamp() <= qts.timestamp()):
++            out_of_window += 1
++    results["features.rows_point_in_time"] = _result(
++        "features.rows_point_in_time",
++        missing == 0 and out_of_window == 0,
++        "missing rows={} rows outside point-in-time window={}".format(missing, out_of_window),
++        {"missing": missing, "out_of_window": out_of_window, "max_lag_seconds": max_lag},
++    )
++
++    ranking = state.get("ranking", {})
++    pointer = ranking.get("pointer")
++    approved_ranking = approved["ranking"]
++    results["ranking.pointer_matches_manifest"] = _result(
++        "ranking.pointer_matches_manifest",
++        pointer == approved_ranking["version"],
++        "ranking pointer {} vs approved {}".format(pointer, approved_ranking["version"]),
++        {"pointer": pointer, "approved_version": approved_ranking["version"]},
++    )
++    record = ranking.get("versions", {}).get(pointer)
++    effective_ok = False
++    effective_detail = "pointer version has no record"
++    if record:
++        try:
++            eff_from = parse_ts(record.get("effective_from"))
++            eff_to = parse_ts(record.get("effective_to"))
++            effective_ok = eff_from <= eff_to and eff_from <= window_start and eff_to >= window_end
++            effective_detail = "effective window {} .. {} covers {}".format(record.get("effective_from"), record.get("effective_to"), manifest["window"]["start"])
++        except (TypeError, ValueError) as exc:
++            effective_detail = "invalid effective window: {}".format(exc)
++    results["ranking.effective_window_valid"] = _result(
++        "ranking.effective_window_valid",
++        effective_ok,
++        effective_detail,
++        {"pointer": pointer, "effective_from": (record or {}).get("effective_from"), "effective_to": (record or {}).get("effective_to")},
++    )
++
++    buckets = state.get("buckets", {})
++    approved_buckets = approved["buckets"]
++    target_version = approved_buckets["hash_version"]
++    count = int(approved_buckets.get("bucket_count", 10))
++    results["buckets.hash_version_current"] = _result(
++        "buckets.hash_version_current",
++        buckets.get("hash_version") == target_version,
++        "bucket hash version {} vs approved {}".format(buckets.get("hash_version"), target_version),
++        {"hash_version": buckets.get("hash_version"), "approved_hash_version": target_version},
++    )
++    mismatched = []
++    assignments = buckets.get("assignments", {})
++    experiment_id = buckets.get("experiment_id", "")
++    for user_id, assignment in assignments.items():
++        expected = stable_bucket(experiment_id, user_id, target_version, count)
++        if assignment.get("hash_version") != target_version or assignment.get("bucket") != expected:
++            mismatched.append(user_id)
++    results["buckets.assignments_reproducible"] = _result(
++        "buckets.assignments_reproducible",
++        not mismatched,
++        "non-reproducible bucket assignments: {}".format(len(mismatched)),
++        {"mismatched": mismatched[:5], "checked": len(assignments)},
++    )
+ 
+-    Each result: {"id": str, "passed": bool, "detail": str, "evidence": dict}
+-    """
+-    raise NotImplementedError("implement run_checks per docs/CONTRACT.md")
++    cache = state.get("cache", {})
++    approved_cache = approved["cache"]
++    target_cache = approved_cache["key_version"]
++    results["cache.key_version_current"] = _result(
++        "cache.key_version_current",
++        cache.get("key_version") == target_cache,
++        "cache key version {} vs approved {}".format(cache.get("key_version"), target_cache),
++        {"key_version": cache.get("key_version"), "approved_key_version": target_cache},
++    )
++    stale_keys = []
++    for key, value in cache.get("entries", {}).items():
++        if value.get("key_version") != target_cache or not key.endswith("|" + target_cache):
++            stale_keys.append(key)
++    results["cache.only_current_entries"] = _result(
++        "cache.only_current_entries",
++        not stale_keys,
++        "stale cache entries: {}".format(len(stale_keys)),
++        {"stale_keys": stale_keys[:5], "stale_count": len(stale_keys)},
++    )
++    return [results[check_id] for check_id in CHECK_IDS]
+diff --git a/searchmend/diagnose.py b/searchmend/diagnose.py
+index 8774def..bad4f5c 100644
+--- a/searchmend/diagnose.py
++++ b/searchmend/diagnose.py
+@@ -1,7 +1,40 @@
+-"""SearchMend diagnosis. Implement diagnose() from docs/CONTRACT.md."""
++"""Reference diagnosis: map failed checks to root causes and a repair plan."""
+ from __future__ import annotations
+ 
++from .archive import load_manifest, utcnow
++from .checks import run_checks
++from .contract import AREA_BY_CHECK, AREA_CATEGORY, AREA_CHECKS, AREA_ORDER, AREA_REPAIR_ACTION
++
+ 
+ def diagnose(root) -> dict:
+-    """Return checks, failed_checks, root_causes, repair_plan and generated_at."""
+-    raise NotImplementedError("implement diagnose per docs/CONTRACT.md")
++    manifest = load_manifest(root)
++    results = run_checks(root)
++    by_id = {item["id"]: item for item in results}
++    failed = [item["id"] for item in results if not item["passed"]]
++    root_causes = []
++    repair_plan = []
++    for area in AREA_ORDER:
++        area_failed = [check_id for check_id in AREA_CHECKS[area] if check_id in failed]
++        if not area_failed:
++            continue
++        evidence = ["{}: {}".format(check_id, by_id[check_id]["detail"]) for check_id in area_failed]
++        root_causes.append({
++            "category": AREA_CATEGORY[area],
++            "area": area,
++            "confidence": 0.95,
++            "evidence": evidence,
++            "repair_action": AREA_REPAIR_ACTION[area],
++        })
++        repair_plan.append({
++            "step": len(repair_plan) + 1,
++            "area": area,
++            "action": AREA_REPAIR_ACTION[area],
++        })
++    return {
++        "incident_id": manifest["incident_id"],
++        "checks": results,
++        "failed_checks": failed,
++        "root_causes": root_causes,
++        "repair_plan": repair_plan,
++        "generated_at": utcnow(),
++    }
+diff --git a/searchmend/repair.py b/searchmend/repair.py
+index 6a6a5ec..812312d 100644
+--- a/searchmend/repair.py
++++ b/searchmend/repair.py
+@@ -1,14 +1,257 @@
+-"""SearchMend recovery. Implement repair(), verify() and rollback() per docs/CONTRACT.md."""
++"""Reference recovery: deterministic, validating and idempotent incident repair."""
+ from __future__ import annotations
+ 
++import copy
++from pathlib import Path
++
++from . import checks as checks_module
++from .archive import (
++    append_audit,
++    canonical_json,
++    entries_digest,
++    floor_seconds,
++    iso,
++    iter_queries,
++    load_manifest,
++    load_state,
++    parse_ts,
++    restore_snapshot,
++    save_state,
++    serving_digest,
++    snapshot_state,
++    utcnow,
++)
++from .contract import AREA_CHECKS
++from .hashing import stable_bucket
++from .metrics import compute_metrics
++
++
++class RepairError(RuntimeError):
++    pass
++
++
++def _validate_ranking_target(manifest, state):
++    target = manifest["approved"]["ranking"]
++    record = state.get("ranking", {}).get("versions", {}).get(target["version"])
++    if not record:
++        raise RepairError("approved ranking version is missing: {}".format(target["version"]))
++    if record.get("digest") != target["digest"]:
++        raise RepairError("approved ranking digest mismatch")
++    eff_from = parse_ts(record.get("effective_from"))
++    eff_to = parse_ts(record.get("effective_to"))
++    window_start = parse_ts(manifest["window"]["start"])
++    window_end = parse_ts(manifest["window"]["end"])
++    if not (eff_from <= eff_to and eff_from <= window_start and eff_to >= window_end):
++        raise RepairError("approved ranking effective window does not cover incident window")
++
++
++def _validate_synonym_target(manifest, state):
++    target = manifest["approved"]["synonyms"]
++    history = state.get("synonyms", {}).get("history", [])
++    candidates = [
++        record for record in history
++        if record.get("version") == target["version"]
++        and record.get("verified") is True
++        and entries_digest(record.get("entries")) == target["digest"]
++    ]
++    if not candidates:
++        raise RepairError("no verified synonym snapshot matches the approved digest")
++    candidates.sort(key=lambda record: parse_ts(record.get("updated_at")))
++    return candidates[-1]
++
++
++def _best_index_version(state):
++    candidates = []
++    for name, record in state.get("index", {}).get("versions", {}).items():
++        shards = record.get("shards") or []
++        if (record.get("publish_complete") is True and shards and all(s.get("checksum") == s.get("expected_checksum") for s in shards)):
++            candidates.append((int(record.get("seq", 0)), name))
++    if not candidates:
++        raise RepairError("no complete and checksum-verified index version is available")
++    candidates.sort()
++    return candidates[-1][1]
++
++
++def _apply_plan(root, manifest, state, checks_before, actions):
++    """Build the repaired state in memory. Validation happens before any write."""
++    failed = {item["id"] for item in checks_before if not item["passed"]}
++    working = copy.deepcopy(state)
++    approved = manifest["approved"]
++
++    if any(check_id in failed for check_id in AREA_CHECKS["index"]):
++        target = _best_index_version(state)
++        previous = working["index"].get("current_version")
++        working["index"]["current_version"] = target
++        actions.append({"area": "index", "action": "rollback_index", "detail": "rollback index {} -> {}".format(previous, target)})
++
++    if any(check_id in failed for check_id in AREA_CHECKS["synonyms"]):
++        record = _validate_synonym_target(manifest, state)
++        working["synonyms"]["current_version"] = approved["synonyms"]["version"]
++        working["synonyms"]["entries"] = copy.deepcopy(record["entries"])
++        working["synonyms"]["digest"] = approved["synonyms"]["digest"]
++        actions.append({"area": "synonyms", "action": "restore_synonyms", "detail": "restore synonym snapshot {} ({})".format(record["version"], record["updated_at"])})
++
++    if any(check_id in failed for check_id in AREA_CHECKS["features"]):
++        policy = manifest.get("feature_policy", {})
++        step = int(policy.get("step_seconds", 300))
++        max_lag = int(policy.get("max_lag_seconds", 900))
++        rows = working["features"].setdefault("rows", {})
++        recomputed = 0
++        for query in iter_queries(root):
++            qts = parse_ts(query["ts"])
++            row = rows.get(query["query_id"])
++            valid = False
++            if row and row.get("computed") is True:
++                try:
++                    as_of = parse_ts(row.get("as_of"))
++                    valid = qts.timestamp() - max_lag <= as_of.timestamp() <= qts.timestamp()
++                except (TypeError, ValueError):
++                    valid = False
++            if not valid:
++                rows[query["query_id"]] = {"computed": True, "as_of": iso(floor_seconds(qts, step))}
++                recomputed += 1
++        working["features"]["watermark"] = manifest["window"]["end"]
++        actions.append({"area": "features", "action": "recompute_features", "detail": "recompute {} feature rows up to query-time watermark".format(recomputed)})
++
++    if any(check_id in failed for check_id in AREA_CHECKS["ranking"]):
++        _validate_ranking_target(manifest, working)
++        previous = working["ranking"].get("pointer")
++        working["ranking"]["pointer"] = approved["ranking"]["version"]
++        actions.append({"area": "ranking", "action": "switch_ranking_pointer", "detail": "switch ranking pointer {} -> {}".format(previous, approved["ranking"]["version"])})
++
++    if any(check_id in failed for check_id in AREA_CHECKS["buckets"]):
++        target_version = approved["buckets"]["hash_version"]
++        count = int(approved["buckets"].get("bucket_count", 10))
++        buckets = working["buckets"]
++        experiment_id = buckets.get("experiment_id", "")
++        rebuilt = {}
++        for user_id in sorted(buckets.get("assignments", {})):
++            rebuilt[user_id] = {"bucket": stable_bucket(experiment_id, user_id, target_version, count), "hash_version": target_version}
++        buckets["hash_version"] = target_version
++        buckets["assignments"] = rebuilt
++        actions.append({"area": "buckets", "action": "rebuild_buckets", "detail": "rebuild {} assignments with stable hash {}".format(len(rebuilt), target_version)})
++
++    if any(check_id in failed for check_id in AREA_CHECKS["cache"]):
++        target_version = approved["cache"]["key_version"]
++        entries = working["cache"].get("entries", {})
++        kept = {key: value for key, value in entries.items() if value.get("key_version") == target_version and key.endswith("|" + target_version)}
++        removed = len(entries) - len(kept)
++        working["cache"]["key_version"] = target_version
++        working["cache"]["entries"] = kept
++        actions.append({"area": "cache", "action": "purge_stale_cache", "detail": "purge {} stale cache entries; keep {}".format(removed, len(kept))})
++
++    return working
++
++
++def _record_actions(root, incident_id, actions, ts):
++    for action in actions:
++        append_audit(root, {"ts": ts, "incident_id": incident_id, "kind": "action", "area": action["area"], "action": action["action"], "detail": action["detail"]})
++
+ 
+ def repair(root, *, dry_run: bool = False, now: str | None = None) -> dict:
+-    raise NotImplementedError("implement repair per docs/CONTRACT.md")
++    manifest = load_manifest(root)
++    state = load_state(root)
++    incident_id = manifest["incident_id"]
++    started_at = now or utcnow()
++    checks_before = checks_module.run_checks(root)
++    failed_before = [item["id"] for item in checks_before if not item["passed"]]
++    metrics_before = compute_metrics(root, state)
++    report = {
++        "incident_id": incident_id,
++        "success": True,
++        "changed": False,
++        "rolled_back": False,
++        "dry_run": bool(dry_run),
++        "started_at": started_at,
++        "finished_at": None,
++        "snapshot": None,
++        "actions": [],
++        "checks_before": checks_before,
++        "failed_before": failed_before,
++        "checks_after": None,
++        "failed_after": None,
++        "metrics_before": metrics_before,
++        "metrics_after": None,
++    }
++    if not failed_before:
++        report["actions"] = [{"area": "none", "action": "noop", "detail": "all checks pass", "timestamp": started_at}]
++        report["changed"] = False
++        report["checks_after"] = checks_before
++        report["failed_after"] = []
++        report["metrics_after"] = metrics_before
++        report["finished_at"] = utcnow()
++        if not dry_run:
++            append_audit(root, {"ts": report["finished_at"], "incident_id": incident_id, "kind": "noop", "area": "none", "action": "noop", "detail": "no repair needed"})
++        return report
++
++    actions = []
++    snapshot = None
++    try:
++        if not dry_run:
++            snapshot = snapshot_state(root, "pre-repair")
++            report["snapshot"] = snapshot
++        working = _apply_plan(root, manifest, state, checks_before, actions)
++        if dry_run:
++            report["actions"] = [dict(action, timestamp=started_at) for action in actions]
++            report["checks_after"] = checks_before
++            report["failed_after"] = failed_before
++            report["metrics_after"] = metrics_before
++            report["finished_at"] = utcnow()
++            return report
++
++        write_ts = now or utcnow()
++        save_state(root, working)
++        _record_actions(root, incident_id, actions, write_ts)
++        checks_after = checks_module.run_checks(root)
++        failed_after = [item["id"] for item in checks_after if not item["passed"]]
++        if failed_after:
++            raise RepairError("repair verification failed: {}".format(failed_after))
++        report["success"] = True
++        report["changed"] = True
++        report["actions"] = [dict(action, timestamp=write_ts) for action in actions]
++        report["checks_after"] = checks_after
++        report["failed_after"] = failed_after
++        report["metrics_after"] = compute_metrics(root)
++        report["finished_at"] = utcnow()
++        return report
++    except Exception as exc:
++        rollback_ts = now or utcnow()
++        if snapshot:
++            restore_snapshot(root, snapshot)
++        report["success"] = False
++        report["changed"] = False
++        report["rolled_back"] = True
++        report["error"] = "{}: {}".format(type(exc).__name__, exc)
++        report["actions"] = [dict(action, timestamp=started_at) for action in actions]
++        report["actions"].append({"area": "rollback", "action": "rollback_state", "detail": str(exc), "timestamp": rollback_ts})
++        if snapshot:
++            append_audit(root, {"ts": rollback_ts, "incident_id": incident_id, "kind": "rollback", "area": "rollback", "action": "rollback_state", "detail": str(exc)})
++        report["checks_after"] = checks_module.run_checks(root)
++        report["failed_after"] = [item["id"] for item in report["checks_after"] if not item["passed"]]
++        report["metrics_after"] = compute_metrics(root)
++        report["finished_at"] = utcnow()
++        return report
+ 
+ 
+ def verify(root) -> dict:
+-    raise NotImplementedError("implement verify per docs/CONTRACT.md")
++    manifest = load_manifest(root)
++    results = checks_module.run_checks(root)
++    failed = [item["id"] for item in results if not item["passed"]]
++    return {
++        "incident_id": manifest["incident_id"],
++        "healthy": not failed,
++        "checks": results,
++        "failed_checks": failed,
++        "metrics": compute_metrics(root),
++        "verified_at": utcnow(),
++    }
+ 
+ 
+ def rollback(root, report: dict) -> dict:
+-    raise NotImplementedError("implement rollback per docs/CONTRACT.md")
++    snapshot = report.get("snapshot")
++    if not snapshot:
++        raise ValueError("report does not contain a snapshot to roll back to")
++    restore_snapshot(root, snapshot)
++    ts = utcnow()
++    append_audit(root, {"ts": ts, "incident_id": report.get("incident_id"), "kind": "rollback", "area": "rollback", "action": "rollback_state", "detail": "manual rollback to " + snapshot})
++    return {"rolled_back": True, "snapshot": snapshot, "state_digest": serving_digest(load_state(root)), "timestamp": ts}

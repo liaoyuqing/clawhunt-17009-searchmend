@@ -1,0 +1,22 @@
+{
+  "schema": "searchmend-run-v1",
+  "milestone": "M2",
+  "name": "检测查询与根因排序",
+  "started_at": "2026-12-29T12:50:10Z",
+  "finished_at": "2026-12-29T12:54:30Z",
+  "duration_seconds": 260.0,
+  "wait_seconds": 0,
+  "token_usage": {
+    "input_tokens": 623,
+    "output_tokens": 7720,
+    "cache_read_tokens": 242432,
+    "total_tokens": 250775,
+    "steps": 2
+  },
+  "status": "passed",
+  "evidence": [
+    "searchmend/checks.py",
+    "searchmend/diagnose.py"
+  ],
+  "summary": "Reference 12-check detection and diagnosis; smoke run matched the expected failed-check sets and root-cause categories for all six incidents."
+}

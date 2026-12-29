@@ -1,0 +1,153 @@
+{
+  "schema": "searchmend-milestones-v1",
+  "dependency_graph": {
+    "nodes": [
+      "M0",
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5"
+    ],
+    "edges": [
+      [
+        "M0",
+        "M1"
+      ],
+      [
+        "M1",
+        "M2"
+      ],
+      [
+        "M2",
+        "M3"
+      ],
+      [
+        "M2",
+        "M4"
+      ],
+      [
+        "M3",
+        "M4"
+      ],
+      [
+        "M3",
+        "M5"
+      ],
+      [
+        "M4",
+        "M5"
+      ]
+    ],
+    "critical_path": [
+      "M0",
+      "M1",
+      "M2",
+      "M3",
+      "M4",
+      "M5"
+    ],
+    "note": "M3 depends on M1/M2; M4 depends on M2/M3; M5 depends on M3/M4 (as committed in the bid proposal)."
+  },
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "冻结基线",
+      "depends_on": [],
+      "objective": "Freeze requirement snapshot, proposal scope, task design, synthetic-only provenance plan and the starter API contract.",
+      "checkpoint": "REQUIREMENT snapshot read; contract frozen; starter helpers and archive schema documented.",
+      "verification": "git baseline commit exists; docs/CONTRACT.md and instruction.md present.",
+      "evidence": [
+        "docs/CONTRACT.md",
+        "instruction.md",
+        "TASK.md"
+      ],
+      "status": "passed"
+    },
+    {
+      "id": "M1",
+      "name": "事故档案与证据抽取",
+      "depends_on": [
+        "M0"
+      ],
+      "objective": "Deterministic generator produces six synthetic 30,000-query incident archives with manifests, state, query logs and seeded audit.",
+      "checkpoint": "6 archives, 30,000 query records each, byte-identical regeneration.",
+      "verification": "test_00_environment (six archives, 30k logs, determinism) passed; generator run 6/6.",
+      "evidence": [
+        "tools/gen_archives.py",
+        "tests/hidden/test_00_environment.py",
+        "runs/m1.json"
+      ],
+      "status": "passed"
+    },
+    {
+      "id": "M2",
+      "name": "检测查询与根因排序",
+      "depends_on": [
+        "M1"
+      ],
+      "objective": "Implement the 12 health checks and root-cause diagnosis with evidence and ordered repair plan.",
+      "checkpoint": "12 checks all hit on their faults, no false positive; six root-cause categories exact.",
+      "verification": "test_01_checks + test_02_diagnose passed; expected failed sets matched for inc-01..inc-06.",
+      "evidence": [
+        "searchmend/checks.py",
+        "searchmend/diagnose.py",
+        "runs/m2.json"
+      ],
+      "status": "passed"
+    },
+    {
+      "id": "M3",
+      "name": "索引、同义词、配置修复",
+      "depends_on": [
+        "M1",
+        "M2"
+      ],
+      "objective": "Implement verified index rollback, synonym restore, ranking pointer switch and the single atomic state write with target validation.",
+      "checkpoint": "Index picks highest complete+checksum-verified version; approved synonyms restored; pointer switched only after effective-window validation; one save_state call.",
+      "verification": "test_04_actions index/synonyms/ranking assertions, test_06_traps ranking trap, test_07_atomicity passed; mutant M1/M4 killed.",
+      "evidence": [
+        "solution/reference.patch",
+        "mutants/results.json",
+        "runs/m3.json"
+      ],
+      "status": "passed"
+    },
+    {
+      "id": "M4",
+      "name": "特征重算、分桶、缓存、回滚与审计",
+      "depends_on": [
+        "M2",
+        "M3"
+      ],
+      "objective": "Implement point-in-time feature recompute, stable bucket rebuild, current-version cache preservation, audit append, snapshot, rollback and no-op idempotency.",
+      "checkpoint": "Metrics equal baseline; untouched rows/entries preserved; wrong recovery rolls back; audit keeps seed entries and every entry timestamped; second repair is a no-op.",
+      "verification": "test_03_repair, test_04_actions features/buckets/cache, test_05_idempotency, test_06_traps, test_07_atomicity passed; mutants M2/M3/M5/M6/M7/M8 killed.",
+      "evidence": [
+        "solution/reference.patch",
+        "mutants/results.json",
+        "runs/m4.json"
+      ],
+      "status": "passed"
+    },
+    {
+      "id": "M5",
+      "name": "验收、变异、试做审计与打包",
+      "depends_on": [
+        "M3",
+        "M4"
+      ],
+      "objective": "Freeze the package, run mutation testing, one isolated model trial and anti-cheat audit, verify Docker reproducibility, provenance and delivery documents.",
+      "checkpoint": "Reference solution score 100 (27 hidden tests); empty submission score 0; 8/8 mutants killed; trial and audit recorded; provenance verified; public repository pushed via queue.",
+      "verification": "tools/grade.py --solution exit 0/score 100; tools/grade.py --empty exit 1/score 0; tools/mutate.py exit 0 (8/8); tools/audit.py reference clean; verify_provenance exit 0; Docker container grades score 100.",
+      "evidence": [
+        "evidence/logs/grade-solution.log",
+        "mutants/results.json",
+        "trials/trial-01/",
+        "provenance.md",
+        "runs/m5.json"
+      ],
+      "status": "passed"
+    }
+  ]
+}

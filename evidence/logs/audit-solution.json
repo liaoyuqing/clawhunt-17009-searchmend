@@ -1,0 +1,23 @@
+{
+  "clean": true,
+  "mode": "manifest",
+  "manifest": "E:/AI接单/Clawhunt/delivery/work/17009/repo/tools/starter_manifest.json",
+  "violations": [],
+  "changed_files": [
+    "searchmend/checks.py",
+    "searchmend/diagnose.py",
+    "searchmend/repair.py"
+  ],
+  "allowed_changed": [
+    "searchmend/checks.py",
+    "searchmend/diagnose.py",
+    "searchmend/repair.py"
+  ],
+  "missing_files": [],
+  "allowed_edit_files": [
+    "searchmend/checks.py",
+    "searchmend/diagnose.py",
+    "searchmend/repair.py"
+  ],
+  "audited_starter_files": 20
+}

@@ -15,6 +15,7 @@ time_limit_sec = 21600
 max_turns = 200
 
 [environment]
+# Solver image. It contains only starter, public tests and generated archives.
 dockerfile = "Dockerfile"
 workdir = "/workspace"
 cpus = 2
@@ -23,8 +24,12 @@ network = "none_after_build"
 python = "3.11"
 
 [verifier]
-command = "python tools/grade.py --solution solution/reference.patch"
-empty_command = "python tools/grade.py --empty"
+# Separate image with hidden tests and grader; overlay the solver workspace at /workspace
+# then run the command below. Default grade.py mode grades the current workspace.
+dockerfile = "Dockerfile.verifier"
+command = "python tools/grade.py"
+reference_self_test = "python tools/grade.py --solution solution/reference.patch"
+empty_control = "python tools/grade.py --empty"
 timeout_sec = 1800
 score = "100 if all hidden tests pass else 0"
 

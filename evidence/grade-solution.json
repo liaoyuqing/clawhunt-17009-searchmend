@@ -1,0 +1,25 @@
+{
+  "mode": "solution",
+  "score": 100,
+  "passed": true,
+  "tests_run": 27,
+  "failures": 0,
+  "errors": 0,
+  "exit_code": 0,
+  "patch": "solution/reference.patch",
+  "data": "<generated-data-dir>",
+  "patch_apply_exit": 0,
+  "patch_apply_method": "git-apply",
+  "audit": {
+    "clean": true,
+    "allowed_changed": [
+      "searchmend/checks.py",
+      "searchmend/diagnose.py",
+      "searchmend/repair.py"
+    ],
+    "violations": [],
+    "audited_starter_files": 20
+  },
+  "seconds": 447.391,
+  "log_tail": ".test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) ... ok\ntest_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) ... ok\ntest_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) ... ok\ntest_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) ... ok\ntest_buckets_rebuilt_with_stable_hash (tests.hidden.test_04_actions.RepairActionTests.test_buckets_rebuilt_with_stable_hash) ... ok\ntest_cache_keeps_current_version_entries (tests.hidden.test_04_actions.RepairActionTests.test_cache_keeps_current_version_entries) ... ok\ntest_features_point_in_time_and_untouched_rows (tests.hidden.test_04_actions.RepairActionTests.test_features_point_in_time_and_untouched_rows) ... ok\ntest_index_rolls_back_to_highest_verified_version (tests.hidden.test_04_actions.RepairActionTests.test_index_rolls_back_to_highest_verified_version) ... ok\ntest_ranking_pointer_switches_and_keeps_versions (tests.hidden.test_04_actions.RepairActionTests.test_ranking_pointer_switches_and_keeps_versions) ... ok\ntest_snapshot_contains_pre_repair_state (tests.hidden.test_04_actions.RepairActionTests.test_snapshot_contains_pre_repair_state) ... ok\ntest_synonyms_restored_and_audit_preserved (tests.hidden.test_04_actions.RepairActionTests.test_synonyms_restored_and_audit_preserved) ... ok\ntest_independent_repairs_are_deterministic (tests.hidden.test_05_idempotency.IdempotencyTests.test_independent_repairs_are_deterministic) ... ok\ntest_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) ... ok\ntest_dry_run_does_not_write (tests.hidden.test_06_traps.TrapTests.test_dry_run_does_not_write) ... ok\ntest_explicit_rollback_restores_snapshot (tests.hidden.test_06_traps.TrapTests.test_explicit_rollback_restores_snapshot) ... ok\ntest_index_without_verified_version_is_rejected (tests.hidden.test_06_traps.TrapTests.test_index_without_verified_version_is_rejected) ... ok\ntest_invalid_ranking_target_is_rejected_without_changes (tests.hidden.test_06_traps.TrapTests.test_invalid_ranking_target_is_rejected_without_changes) ... ok\ntest_single_state_write_before_any_verification_failure (tests.hidden.test_07_atomicity.AtomicityTests.test_single_state_write_before_any_verification_failure) ... ok\ntest_check_cli_reports_failure_and_json (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_check_cli_reports_failure_and_json) ... ok\ntest_diagnose_and_repair_within_generous_budget (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_diagnose_and_repair_within_generous_budget) ... ok\ntest_verify_cli_on_repaired_archive (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_verify_cli_on_repaired_archive) ... ok\n\n----------------------------------------------------------------------\nRan 27 tests in 446.893s\n\nOK\n"
+}

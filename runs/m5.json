@@ -1,0 +1,25 @@
+{
+  "schema": "searchmend-run-v1",
+  "milestone": "M5",
+  "name": "验收、变异、试做审计与打包",
+  "started_at": "2026-12-29T13:10:51Z",
+  "finished_at": "2026-12-29T14:46:19Z",
+  "duration_seconds": 5728.0,
+  "wait_seconds": 0,
+  "token_usage": {
+    "input_tokens": 99372,
+    "output_tokens": 105071,
+    "cache_read_tokens": 19298048,
+    "total_tokens": 19502491,
+    "steps": 77
+  },
+  "status": "passed",
+  "evidence": [
+    "evidence/logs/grade-solution.log",
+    "mutants/results.json",
+    "trials/trial-01/",
+    "provenance.md",
+    "runs/timeline.json"
+  ],
+  "summary": "Reference score 100 (27 tests); empty score 0 (exit 1); 8/8 mutants killed; Docker solver/verifier images built and verified; model trial 27/27 with clean audit; independent verifier review plus resolution; provenance verified; repo pushed via queue."
+}

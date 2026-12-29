@@ -1,0 +1,253 @@
+{
+  "schema": "searchmend-timeline-v1",
+  "session": {
+    "agent": "delivery-17009",
+    "identity": "ClawForge",
+    "pid": "17009",
+    "session_id": "66ce4216-1054-4021-ba94-98d8aac58a6d",
+    "provider": "opencode2738215720",
+    "model": "deepseek-v4.1-flash"
+  },
+  "started_at": "2026-12-29T12:41:07Z",
+  "finished_at": "2026-12-29T14:46:19Z",
+  "wall_clock_seconds": 7511.8,
+  "boundary_method": "Start from the DSH session header createdAt; milestone boundaries derive from artifact timestamps and the first full green hidden run; end is the last recorded session event before this file was generated. Boundaries are wall-clock bookkeeping, not a claim of exclusive effort.",
+  "milestones": [
+    {
+      "schema": "searchmend-run-v1",
+      "milestone": "M0",
+      "name": "冻结基线",
+      "started_at": "2026-12-29T12:41:08Z",
+      "finished_at": "2026-12-29T12:48:24Z",
+      "duration_seconds": 436.0,
+      "wait_seconds": 0,
+      "token_usage": {
+        "input_tokens": 33643,
+        "output_tokens": 42472,
+        "cache_read_tokens": 1189376,
+        "total_tokens": 1265491,
+        "steps": 19
+      },
+      "status": "passed",
+      "evidence": [
+        "docs/CONTRACT.md",
+        "instruction.md",
+        "TASK.md"
+      ],
+      "summary": "Requirement snapshot read; starter API contract and archive schema frozen; git baseline exists."
+    },
+    {
+      "schema": "searchmend-run-v1",
+      "milestone": "M1",
+      "name": "事故档案与证据抽取",
+      "started_at": "2026-12-29T12:48:24Z",
+      "finished_at": "2026-12-29T12:50:10Z",
+      "duration_seconds": 106.0,
+      "wait_seconds": 0,
+      "token_usage": {
+        "input_tokens": 10210,
+        "output_tokens": 22591,
+        "cache_read_tokens": 524544,
+        "total_tokens": 557345,
+        "steps": 5
+      },
+      "status": "passed",
+      "evidence": [
+        "tools/gen_archives.py",
+        "tests/hidden/test_00_environment.py"
+      ],
+      "summary": "Deterministic generator produced 6 synthetic archives x 30,000 queries (~8.0 s, ~74 MB, not committed); regeneration byte-identical."
+    },
+    {
+      "schema": "searchmend-run-v1",
+      "milestone": "M2",
+      "name": "检测查询与根因排序",
+      "started_at": "2026-12-29T12:50:10Z",
+      "finished_at": "2026-12-29T12:54:30Z",
+      "duration_seconds": 260.0,
+      "wait_seconds": 0,
+      "token_usage": {
+        "input_tokens": 623,
+        "output_tokens": 7720,
+        "cache_read_tokens": 242432,
+        "total_tokens": 250775,
+        "steps": 2
+      },
+      "status": "passed",
+      "evidence": [
+        "searchmend/checks.py",
+        "searchmend/diagnose.py"
+      ],
+      "summary": "Reference 12-check detection and diagnosis; smoke run matched the expected failed-check sets and root-cause categories for all six incidents."
+    },
+    {
+      "schema": "searchmend-run-v1",
+      "milestone": "M3",
+      "name": "索引、同义词、配置修复",
+      "started_at": "2026-12-29T12:54:30Z",
+      "finished_at": "2026-12-29T13:02:00Z",
+      "duration_seconds": 450.0,
+      "wait_seconds": 0,
+      "token_usage": {
+        "input_tokens": 1541,
+        "output_tokens": 10980,
+        "cache_read_tokens": 779008,
+        "total_tokens": 791529,
+        "steps": 6
+      },
+      "status": "passed",
+      "evidence": [
+        "solution/reference.patch",
+        "mutants/results.json"
+      ],
+      "summary": "Verified index rollback, synonym restore, ranking pointer switch with target validation; hidden trap and atomicity tests kill mutants M1 and M4."
+    },
+    {
+      "schema": "searchmend-run-v1",
+      "milestone": "M4",
+      "name": "特征重算、分桶、缓存、回滚与审计",
+      "started_at": "2026-12-29T13:02:00Z",
+      "finished_at": "2026-12-29T13:10:51Z",
+      "duration_seconds": 531.0,
+      "wait_seconds": 0,
+      "token_usage": {
+        "input_tokens": 4974,
+        "output_tokens": 21830,
+        "cache_read_tokens": 1521664,
+        "total_tokens": 1548468,
+        "steps": 10
+      },
+      "status": "passed",
+      "evidence": [
+        "solution/reference.patch",
+        "tests/hidden/test_05_idempotency.py",
+        "tests/hidden/test_07_atomicity.py"
+      ],
+      "summary": "Full hidden suite first green: 27 tests OK at 13:10:51Z; mutants M2/M3/M5/M6/M7/M8 killed."
+    },
+    {
+      "schema": "searchmend-run-v1",
+      "milestone": "M5",
+      "name": "验收、变异、试做审计与打包",
+      "started_at": "2026-12-29T13:10:51Z",
+      "finished_at": "2026-12-29T14:46:19Z",
+      "duration_seconds": 5728.0,
+      "wait_seconds": 0,
+      "token_usage": {
+        "input_tokens": 99372,
+        "output_tokens": 105071,
+        "cache_read_tokens": 19298048,
+        "total_tokens": 19502491,
+        "steps": 77
+      },
+      "status": "passed",
+      "evidence": [
+        "evidence/logs/grade-solution.log",
+        "mutants/results.json",
+        "trials/trial-01/",
+        "provenance.md",
+        "runs/timeline.json"
+      ],
+      "summary": "Reference score 100 (27 tests); empty score 0 (exit 1); 8/8 mutants killed; Docker solver/verifier images built and verified; model trial 27/27 with clean audit; independent verifier review plus resolution; provenance verified; repo pushed via queue."
+    }
+  ],
+  "waits": [
+    {
+      "name": "model_trial",
+      "started_at": "2026-12-29T13:20:16.437Z",
+      "finished_at": "2026-12-29T14:00:59.338Z",
+      "seconds": 2442.9,
+      "note": "isolated model trial wall clock, including its own verification runs"
+    },
+    {
+      "name": "independent_verifier_review",
+      "started_at": "2026-12-29T13:29:54.427000Z",
+      "finished_at": "2026-12-29T13:58:48.023000Z",
+      "seconds": 1733.6,
+      "note": "independent AI verifier review; not human sign-off"
+    },
+    {
+      "name": "mutation_testing",
+      "seconds": 807.063,
+      "jobs": 6,
+      "note": "8 mutants x full hidden suite, run in parallel"
+    },
+    {
+      "name": "docker_verifier_solution",
+      "seconds": 121.247,
+      "note": "grader runtime inside verifier image"
+    },
+    {
+      "name": "repo_queue_publication",
+      "seconds": null,
+      "note": "recorded in REVIEW.md from the queue receipt timeline (queue wait depends on serial worker backlog)"
+    }
+  ],
+  "token_usage": {
+    "build_session": {
+      "input_tokens": 150363,
+      "output_tokens": 210664,
+      "cache_read_tokens": 23555072,
+      "total_tokens": 23916099,
+      "steps": 119
+    },
+    "model_trial": {
+      "input_tokens": 102525,
+      "output_tokens": 120063,
+      "cache_read_tokens": 2021120,
+      "total_tokens": 2243708,
+      "steps": 33,
+      "model_requests": 1
+    },
+    "independent_verifier_review": {
+      "input_tokens": 141010,
+      "output_tokens": 71675,
+      "cache_read_tokens": 8625408,
+      "total_tokens": 8838093,
+      "steps": 64,
+      "requests": 1
+    },
+    "note": "Each figure is the sum of DSH assistant/message usage records for that session; cache_read_tokens is provider-reported context reuse included in total_tokens. No values are estimated."
+  },
+  "grading": {
+    "reference_local": {
+      "exit_code": 0,
+      "score": 100,
+      "tests_run": 27,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 447.391,
+      "audit_clean": true
+    },
+    "empty_local": {
+      "exit_code": 1,
+      "score": 0,
+      "tests_run": 27,
+      "errors": 68,
+      "seconds": 8.25
+    },
+    "model_trial": {
+      "exit_code": 0,
+      "score": 100,
+      "tests_run": 27,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 180.484,
+      "audit_clean": true
+    },
+    "mutants": {
+      "killed": 8,
+      "total": 8,
+      "survived": [],
+      "seconds": 807.063,
+      "jobs": 6
+    }
+  },
+  "trial": {
+    "trial_id": "trial-01",
+    "session_id": "165458ec-4a9c-4891-8317-77ba31036a61",
+    "model": "deepseek-v4.1-flash",
+    "score": 100,
+    "audit_clean": true
+  }
+}

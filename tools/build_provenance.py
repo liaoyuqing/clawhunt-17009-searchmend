@@ -82,7 +82,7 @@ def build(repo_root: Path) -> dict:
         "real_credentials": False,
         "personal_data": False,
         "third_party": [
-            {"name": "python:3.11-slim", "kind": "container base image", "usage": "Dockerfile FROM only; not vendored", "license": "Python-2.0 and Debian DFSG"}
+            {"name": "python:3.11-slim@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d", "kind": "container base image", "usage": "Dockerfile FROM only; not vendored; digest pinned in both Dockerfiles", "license": "Python-2.0 and Debian DFSG"}
         ],
         "license": {
             "code": "MIT",

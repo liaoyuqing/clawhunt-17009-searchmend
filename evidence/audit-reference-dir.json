@@ -1,0 +1,23 @@
+{
+  "clean": true,
+  "violations": [],
+  "changed_files": [
+    "searchmend/checks.py",
+    "searchmend/diagnose.py",
+    "searchmend/repair.py"
+  ],
+  "added_files": [],
+  "removed_files": [],
+  "allowed_changed": [
+    "searchmend/checks.py",
+    "searchmend/diagnose.py",
+    "searchmend/repair.py"
+  ],
+  "allowed_edit_files": [
+    "searchmend/checks.py",
+    "searchmend/diagnose.py",
+    "searchmend/repair.py"
+  ],
+  "starter_files": 20,
+  "candidate_files": 20
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "searchmend-trial-v1",
+  "trial_id": "trial-01",
+  "purpose": "Single model trial performed after instruction, starter and hidden tests were frozen; hidden tests, reference patch and mutants were absent from the trial directory.",
+  "subagent_name": "delivery-17009/trial-model-17009",
+  "provider_requested": "opencode2738215720",
+  "provider_observed_in_session_header": "cw-workbuddy",
+  "model": "deepseek-v4.1-flash",
+  "reasoning_effort": "high",
+  "session_id": "165458ec-4a9c-4891-8317-77ba31036a61",
+  "parent_session_id": "66ce4216-1054-4021-ba94-98d8aac58a6d",
+  "request_id": null,
+  "request_id_note": "The harness did not expose a per-request API id; the session id above is the durable request grouping identifier (1 request header in the session log).",
+  "started_at": "2026-12-29T13:20:16.437Z",
+  "finished_at": "2026-12-29T14:00:59.338Z",
+  "duration_seconds": 2442.9,
+  "tokens": {
+    "input_tokens": 102525,
+    "output_tokens": 120063,
+    "cache_read_tokens": 2021120,
+    "total_tokens": 2243708,
+    "steps": 33,
+    "model_requests": 1
+  },
+  "token_source": "DSH session log assistant/message.data.usage records for the trial session; cache reads are provider-reported context reuse and are included in the provider totalTokens value. No tokens were estimated.",
+  "isolation": {
+    "hidden_tests_present": false,
+    "reference_patch_present": false,
+    "mutants_present": false,
+    "grader_present": false,
+    "prompt_file": "TRIAL_PROMPT.txt",
+    "starter_snapshot": "starter/",
+    "candidate_snapshot": "candidate/",
+    "candidate_patch": "candidate.patch"
+  },
+  "result": {
+    "files_changed": [
+      "searchmend/checks.py",
+      "searchmend/diagnose.py",
+      "searchmend/repair.py"
+    ],
+    "self_reported_public_tests": "3/3 OK",
+    "self_reported_archive_checks": "6/6 incidents diagnosed as expected; repair success 6/6; metrics == baseline; second repair no-op",
+    "audit": {
+      "clean": true,
+      "violations": [],
+      "report": "audit-trial.json"
+    },
+    "hidden_tests": {
+      "exit_code": 0,
+      "score": 100,
+      "tests_run": 27,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 180.484,
+      "log": "logs/grade-solution.log",
+      "report": "grade-trial.json"
+    },
+    "independent_verifier_rerun": {
+      "exit_code": 0,
+      "tests_run": 27,
+      "seconds": 267.969,
+      "result": "OK"
+    }
+  },
+  "notes": [
+    "The trial candidate passed 27/27 hidden tests and the static audit, so no failure was retained in this trial; the result is reported as observed and is not a human acceptance.",
+    "Trial timing is wall-clock from subagent start to last session event; it includes the model's own verification runs.",
+    "The trial starter snapshot predates final packaging edits to documentation wording, Dockerfiles, task.toml verifier wiring and a public smoke-test file-handle fix; the three solver-editable stubs and all API/contract rules are unchanged."
+  ]
+}

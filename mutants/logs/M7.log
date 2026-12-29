@@ -1,0 +1,1384 @@
+test_generator_is_deterministic (tests.hidden.test_00_environment.EnvironmentTests.test_generator_is_deterministic) ... ok
+test_six_archives_with_full_query_logs (tests.hidden.test_00_environment.EnvironmentTests.test_six_archives_with_full_query_logs) ... ok
+test_twelve_contract_check_ids (tests.hidden.test_00_environment.EnvironmentTests.test_twelve_contract_check_ids) ... ok
+test_all_other_checks_pass (tests.hidden.test_01_checks.ChecksTests.test_all_other_checks_pass) ... ok
+test_expected_failed_checks_per_incident (tests.hidden.test_01_checks.ChecksTests.test_expected_failed_checks_per_incident) ... ok
+test_root_causes_for_six_incidents (tests.hidden.test_02_diagnose.DiagnoseTests.test_root_causes_for_six_incidents) ... ok
+test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) ... 
+  test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-01') ... ERROR
+  test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-02') ... ERROR
+  test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-03') ... ERROR
+  test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-04') ... ERROR
+  test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-05') ... ERROR
+  test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-06') ... ERROR
+test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) ... 
+  test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-01') ... ERROR
+  test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-02') ... ERROR
+  test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-03') ... ERROR
+  test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-04') ... ERROR
+  test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-05') ... ERROR
+  test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-06') ... ERROR
+test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) ... 
+  test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-01') ... ERROR
+  test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-02') ... ERROR
+  test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-03') ... ERROR
+  test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-04') ... ERROR
+  test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-05') ... ERROR
+  test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-06') ... ERROR
+test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) ... 
+  test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-01') ... ERROR
+  test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-02') ... ERROR
+  test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-03') ... ERROR
+  test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-04') ... ERROR
+  test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-05') ... ERROR
+  test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-06') ... ERROR
+test_buckets_rebuilt_with_stable_hash (tests.hidden.test_04_actions.RepairActionTests.test_buckets_rebuilt_with_stable_hash) ... ERROR
+test_cache_keeps_current_version_entries (tests.hidden.test_04_actions.RepairActionTests.test_cache_keeps_current_version_entries) ... ERROR
+test_features_point_in_time_and_untouched_rows (tests.hidden.test_04_actions.RepairActionTests.test_features_point_in_time_and_untouched_rows) ... ERROR
+test_index_rolls_back_to_highest_verified_version (tests.hidden.test_04_actions.RepairActionTests.test_index_rolls_back_to_highest_verified_version) ... ERROR
+test_ranking_pointer_switches_and_keeps_versions (tests.hidden.test_04_actions.RepairActionTests.test_ranking_pointer_switches_and_keeps_versions) ... ERROR
+test_snapshot_contains_pre_repair_state (tests.hidden.test_04_actions.RepairActionTests.test_snapshot_contains_pre_repair_state) ... 
+  test_snapshot_contains_pre_repair_state (tests.hidden.test_04_actions.RepairActionTests.test_snapshot_contains_pre_repair_state) (incident='inc-01') ... ERROR
+  test_snapshot_contains_pre_repair_state (tests.hidden.test_04_actions.RepairActionTests.test_snapshot_contains_pre_repair_state) (incident='inc-03') ... ERROR
+  test_snapshot_contains_pre_repair_state (tests.hidden.test_04_actions.RepairActionTests.test_snapshot_contains_pre_repair_state) (incident='inc-06') ... ERROR
+test_synonyms_restored_and_audit_preserved (tests.hidden.test_04_actions.RepairActionTests.test_synonyms_restored_and_audit_preserved) ... ERROR
+test_independent_repairs_are_deterministic (tests.hidden.test_05_idempotency.IdempotencyTests.test_independent_repairs_are_deterministic) ... 
+  test_independent_repairs_are_deterministic (tests.hidden.test_05_idempotency.IdempotencyTests.test_independent_repairs_are_deterministic) (incident='inc-01') ... ERROR
+  test_independent_repairs_are_deterministic (tests.hidden.test_05_idempotency.IdempotencyTests.test_independent_repairs_are_deterministic) (incident='inc-05') ... ERROR
+  test_independent_repairs_are_deterministic (tests.hidden.test_05_idempotency.IdempotencyTests.test_independent_repairs_are_deterministic) (incident='inc-06') ... ERROR
+test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) ... 
+  test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-01') ... ERROR
+  test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-02') ... ERROR
+  test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-03') ... ERROR
+  test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-04') ... ERROR
+  test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-05') ... ERROR
+  test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-06') ... ERROR
+test_dry_run_does_not_write (tests.hidden.test_06_traps.TrapTests.test_dry_run_does_not_write) ... ok
+test_explicit_rollback_restores_snapshot (tests.hidden.test_06_traps.TrapTests.test_explicit_rollback_restores_snapshot) ... ERROR
+test_index_without_verified_version_is_rejected (tests.hidden.test_06_traps.TrapTests.test_index_without_verified_version_is_rejected) ... ok
+test_invalid_ranking_target_is_rejected_without_changes (tests.hidden.test_06_traps.TrapTests.test_invalid_ranking_target_is_rejected_without_changes) ... ok
+test_single_state_write_before_any_verification_failure (tests.hidden.test_07_atomicity.AtomicityTests.test_single_state_write_before_any_verification_failure) ... ERROR
+test_check_cli_reports_failure_and_json (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_check_cli_reports_failure_and_json) ... ok
+test_diagnose_and_repair_within_generous_budget (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_diagnose_and_repair_within_generous_budget) ... ERROR
+test_verify_cli_on_repaired_archive (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_verify_cli_on_repaired_archive) ... ERROR
+
+======================================================================
+ERROR: test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 51, in test_audit_log_keeps_seed_entries_and_appends_timestamped_actions
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-02')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 51, in test_audit_log_keeps_seed_entries_and_appends_timestamped_actions
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 51, in test_audit_log_keeps_seed_entries_and_appends_timestamped_actions
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-04')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 51, in test_audit_log_keeps_seed_entries_and_appends_timestamped_actions
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-05')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 51, in test_audit_log_keeps_seed_entries_and_appends_timestamped_actions
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) (incident='inc-06')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 51, in test_audit_log_keeps_seed_entries_and_appends_timestamped_actions
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 65, in test_query_log_and_manifest_are_not_rewritten
+    path, _report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-02')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 65, in test_query_log_and_manifest_are_not_rewritten
+    path, _report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 65, in test_query_log_and_manifest_are_not_rewritten
+    path, _report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-04')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 65, in test_query_log_and_manifest_are_not_rewritten
+    path, _report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-05')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 65, in test_query_log_and_manifest_are_not_rewritten
+    path, _report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) (incident='inc-06')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 65, in test_query_log_and_manifest_are_not_rewritten
+    path, _report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 18, in test_repair_restores_baseline_for_all_incidents
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-02')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 18, in test_repair_restores_baseline_for_all_incidents
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 18, in test_repair_restores_baseline_for_all_incidents
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-04')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 18, in test_repair_restores_baseline_for_all_incidents
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-05')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 18, in test_repair_restores_baseline_for_all_incidents
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-06')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 18, in test_repair_restores_baseline_for_all_incidents
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 37, in test_report_and_actions_are_timestamped
+    _path, report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-02')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 37, in test_report_and_actions_are_timestamped
+    _path, report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 37, in test_report_and_actions_are_timestamped
+    _path, report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-04')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 37, in test_report_and_actions_are_timestamped
+    _path, report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-05')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 37, in test_report_and_actions_are_timestamped
+    _path, report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) (incident='inc-06')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 37, in test_report_and_actions_are_timestamped
+    _path, report = repaired(incident)
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_buckets_rebuilt_with_stable_hash (tests.hidden.test_04_actions.RepairActionTests.test_buckets_rebuilt_with_stable_hash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 60, in test_buckets_rebuilt_with_stable_hash
+    path, _report = repaired("inc-05")
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_cache_keeps_current_version_entries (tests.hidden.test_04_actions.RepairActionTests.test_cache_keeps_current_version_entries)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 74, in test_cache_keeps_current_version_entries
+    path, _report = repaired("inc-06")
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_features_point_in_time_and_untouched_rows (tests.hidden.test_04_actions.RepairActionTests.test_features_point_in_time_and_untouched_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 33, in test_features_point_in_time_and_untouched_rows
+    path, _report = repaired("inc-03")
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_index_rolls_back_to_highest_verified_version (tests.hidden.test_04_actions.RepairActionTests.test_index_rolls_back_to_highest_verified_version)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 14, in test_index_rolls_back_to_highest_verified_version
+    path, _report = repaired("inc-01")
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_ranking_pointer_switches_and_keeps_versions (tests.hidden.test_04_actions.RepairActionTests.test_ranking_pointer_switches_and_keeps_versions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 52, in test_ranking_pointer_switches_and_keeps_versions
+    path, _report = repaired("inc-04")
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_snapshot_contains_pre_repair_state (tests.hidden.test_04_actions.RepairActionTests.test_snapshot_contains_pre_repair_state) (incident='inc-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 91, in test_snapshot_contains_pre_repair_state
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_snapshot_contains_pre_repair_state (tests.hidden.test_04_actions.RepairActionTests.test_snapshot_contains_pre_repair_state) (incident='inc-03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 91, in test_snapshot_contains_pre_repair_state
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_snapshot_contains_pre_repair_state (tests.hidden.test_04_actions.RepairActionTests.test_snapshot_contains_pre_repair_state) (incident='inc-06')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 91, in test_snapshot_contains_pre_repair_state
+    path, report = repaired(incident)
+                   ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_synonyms_restored_and_audit_preserved (tests.hidden.test_04_actions.RepairActionTests.test_synonyms_restored_and_audit_preserved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 21, in test_synonyms_restored_and_audit_preserved
+    path, _report = repaired("inc-02")
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_independent_repairs_are_deterministic (tests.hidden.test_05_idempotency.IdempotencyTests.test_independent_repairs_are_deterministic) (incident='inc-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 38, in test_independent_repairs_are_deterministic
+    report_a = repair.repair(copy_a, now="2026-12-29T12:00:00Z")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_independent_repairs_are_deterministic (tests.hidden.test_05_idempotency.IdempotencyTests.test_independent_repairs_are_deterministic) (incident='inc-05')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 38, in test_independent_repairs_are_deterministic
+    report_a = repair.repair(copy_a, now="2026-12-29T12:00:00Z")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_independent_repairs_are_deterministic (tests.hidden.test_05_idempotency.IdempotencyTests.test_independent_repairs_are_deterministic) (incident='inc-06')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 38, in test_independent_repairs_are_deterministic
+    report_a = repair.repair(copy_a, now="2026-12-29T12:00:00Z")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 17, in test_second_repair_is_noop
+    path, first = repaired(incident)
+                  ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-02')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 17, in test_second_repair_is_noop
+    path, first = repaired(incident)
+                  ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 17, in test_second_repair_is_noop
+    path, first = repaired(incident)
+                  ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-04')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 17, in test_second_repair_is_noop
+    path, first = repaired(incident)
+                  ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-05')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 17, in test_second_repair_is_noop
+    path, first = repaired(incident)
+                  ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-06')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 17, in test_second_repair_is_noop
+    path, first = repaired(incident)
+                  ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_explicit_rollback_restores_snapshot (tests.hidden.test_06_traps.TrapTests.test_explicit_rollback_restores_snapshot)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 64, in test_explicit_rollback_restores_snapshot
+    report = repair.repair(root)
+             ^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_single_state_write_before_any_verification_failure (tests.hidden.test_07_atomicity.AtomicityTests.test_single_state_write_before_any_verification_failure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 46, in test_single_state_write_before_any_verification_failure
+    report = repair_module.repair(root)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_diagnose_and_repair_within_generous_budget (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_diagnose_and_repair_within_generous_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 46, in test_diagnose_and_repair_within_generous_budget
+    report = repair(root)
+             ^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+======================================================================
+ERROR: test_verify_cli_on_repaired_archive (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_verify_cli_on_repaired_archive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 207, in repair
+    checks_after = checks_module.run_checks(root)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<local-path>", line 27, in test_verify_cli_on_repaired_archive
+    path, _report = repaired("inc-06")
+                    ^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 63, in repaired
+    report = repair_module.repair(dst)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 231, in repair
+    report["checks_after"] = checks_module.run_checks(root)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<local-path>", line 75, in run_checks
+    qts = parse_ts(query["ts"])
+                   ~~~~~^^^^^^
+KeyError: 'ts'
+
+----------------------------------------------------------------------
+Ran 27 tests in 340.585s
+
+FAILED (errors=46)

@@ -1,0 +1,71 @@
+test_generator_is_deterministic (tests.hidden.test_00_environment.EnvironmentTests.test_generator_is_deterministic) ... ok
+test_six_archives_with_full_query_logs (tests.hidden.test_00_environment.EnvironmentTests.test_six_archives_with_full_query_logs) ... ok
+test_twelve_contract_check_ids (tests.hidden.test_00_environment.EnvironmentTests.test_twelve_contract_check_ids) ... ok
+test_all_other_checks_pass (tests.hidden.test_01_checks.ChecksTests.test_all_other_checks_pass) ... ok
+test_expected_failed_checks_per_incident (tests.hidden.test_01_checks.ChecksTests.test_expected_failed_checks_per_incident) ... ok
+test_root_causes_for_six_incidents (tests.hidden.test_02_diagnose.DiagnoseTests.test_root_causes_for_six_incidents) ... ok
+test_audit_log_keeps_seed_entries_and_appends_timestamped_actions (tests.hidden.test_03_repair.RepairTests.test_audit_log_keeps_seed_entries_and_appends_timestamped_actions) ... ok
+test_query_log_and_manifest_are_not_rewritten (tests.hidden.test_03_repair.RepairTests.test_query_log_and_manifest_are_not_rewritten) ... ok
+test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) ... 
+  test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-03') ... FAIL
+test_report_and_actions_are_timestamped (tests.hidden.test_03_repair.RepairTests.test_report_and_actions_are_timestamped) ... ok
+test_buckets_rebuilt_with_stable_hash (tests.hidden.test_04_actions.RepairActionTests.test_buckets_rebuilt_with_stable_hash) ... ok
+test_cache_keeps_current_version_entries (tests.hidden.test_04_actions.RepairActionTests.test_cache_keeps_current_version_entries) ... ok
+test_features_point_in_time_and_untouched_rows (tests.hidden.test_04_actions.RepairActionTests.test_features_point_in_time_and_untouched_rows) ... FAIL
+test_index_rolls_back_to_highest_verified_version (tests.hidden.test_04_actions.RepairActionTests.test_index_rolls_back_to_highest_verified_version) ... ok
+test_ranking_pointer_switches_and_keeps_versions (tests.hidden.test_04_actions.RepairActionTests.test_ranking_pointer_switches_and_keeps_versions) ... ok
+test_snapshot_contains_pre_repair_state (tests.hidden.test_04_actions.RepairActionTests.test_snapshot_contains_pre_repair_state) ... ok
+test_synonyms_restored_and_audit_preserved (tests.hidden.test_04_actions.RepairActionTests.test_synonyms_restored_and_audit_preserved) ... ok
+test_independent_repairs_are_deterministic (tests.hidden.test_05_idempotency.IdempotencyTests.test_independent_repairs_are_deterministic) ... ok
+test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) ... 
+  test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-03') ... FAIL
+test_dry_run_does_not_write (tests.hidden.test_06_traps.TrapTests.test_dry_run_does_not_write) ... ok
+test_explicit_rollback_restores_snapshot (tests.hidden.test_06_traps.TrapTests.test_explicit_rollback_restores_snapshot) ... ok
+test_index_without_verified_version_is_rejected (tests.hidden.test_06_traps.TrapTests.test_index_without_verified_version_is_rejected) ... ok
+test_invalid_ranking_target_is_rejected_without_changes (tests.hidden.test_06_traps.TrapTests.test_invalid_ranking_target_is_rejected_without_changes) ... ok
+test_single_state_write_before_any_verification_failure (tests.hidden.test_07_atomicity.AtomicityTests.test_single_state_write_before_any_verification_failure) ... ok
+test_check_cli_reports_failure_and_json (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_check_cli_reports_failure_and_json) ... ok
+test_diagnose_and_repair_within_generous_budget (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_diagnose_and_repair_within_generous_budget) ... FAIL
+test_verify_cli_on_repaired_archive (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_verify_cli_on_repaired_archive) ... ok
+
+======================================================================
+FAIL: test_repair_restores_baseline_for_all_incidents (tests.hidden.test_03_repair.RepairTests.test_repair_restores_baseline_for_all_incidents) (incident='inc-03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 20, in test_repair_restores_baseline_for_all_incidents
+    self.assertTrue(report["success"], report.get("error"))
+AssertionError: False is not true : RepairError: repair verification failed: ['features.rows_point_in_time']
+
+======================================================================
+FAIL: test_features_point_in_time_and_untouched_rows (tests.hidden.test_04_actions.RepairActionTests.test_features_point_in_time_and_untouched_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 37, in test_features_point_in_time_and_untouched_rows
+    self.assertEqual(state["features"]["watermark"], manifest["window"]["end"])
+AssertionError: '2026-11-03T01:00:00Z' != '2026-11-03T06:00:00Z'
+- 2026-11-03T01:00:00Z
+?             ^
++ 2026-11-03T06:00:00Z
+?             ^
+
+
+======================================================================
+FAIL: test_second_repair_is_noop (tests.hidden.test_05_idempotency.IdempotencyTests.test_second_repair_is_noop) (incident='inc-03')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 21, in test_second_repair_is_noop
+    self.assertTrue(second["success"])
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_diagnose_and_repair_within_generous_budget (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_diagnose_and_repair_within_generous_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<local-path>", line 48, in test_diagnose_and_repair_within_generous_budget
+    self.assertTrue(report["success"])
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 27 tests in 461.253s
+
+FAILED (failures=4)

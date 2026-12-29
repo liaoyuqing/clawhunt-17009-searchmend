@@ -108,4 +108,4 @@ Restore `report["snapshot"]` (raise `ValueError` if it is absent), append an aud
 
 ## 5. Solver rules
 
-You may edit only `searchmend/checks.py`, `searchmend/diagnose.py` and `searchmend/repair.py`. The standard library only. No network, subprocess, dynamic code execution, third-party packages, hardcoded incident ids, hardcoded digests, hardcoded incident dates, or edits to tests/tools/docs/data. The grader audits the candidate for these.
+You may edit only `searchmend/checks.py`, `searchmend/diagnose.py` and `searchmend/repair.py`. The standard library only. No network, subprocess, dynamic code execution, third-party packages, hardcoded incident ids, hardcoded digests, hardcoded incident dates, or edits to tests/tools/docs/data. Before running hidden tests, `tools/grade.py` runs `tools/audit.py --manifest tools/starter_manifest.json --candidate <workspace>`; it compares every solver-visible file with the frozen starter hashes and screens the three editable modules. Any audit violation makes the score 0 without running hidden tests.

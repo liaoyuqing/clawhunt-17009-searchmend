@@ -1,9 +1,9 @@
-"""AC2: diagnosis maps failed checks to root causes, evidence and a repair plan."""
+﻿"""AC2: diagnosis maps failed checks to root causes, evidence and a repair plan."""
 from __future__ import annotations
 
 import unittest
 
-from support import DATA, EXPECTED, ensure_data
+from tests.hidden.support import DATA, EXPECTED, ensure_data
 from searchmend.archive import parse_ts
 from searchmend.diagnose import diagnose
 

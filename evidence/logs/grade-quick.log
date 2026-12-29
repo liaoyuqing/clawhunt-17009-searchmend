@@ -1,0 +1,8 @@
+test_helpers_are_deterministic (tests.public.test_smoke.PublicSmokeTests.test_helpers_are_deterministic) ... ok
+test_manifest_and_state_load (tests.public.test_smoke.PublicSmokeTests.test_manifest_and_state_load) ... ok
+test_metrics_and_contract_are_available (tests.public.test_smoke.PublicSmokeTests.test_metrics_and_contract_are_available) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.478s
+
+OK

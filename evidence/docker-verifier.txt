@@ -1,0 +1,47 @@
+COMMAND: docker build -f Dockerfile.verifier -t searchmend-17009-verifier:1.0 .
+RESULT: exit 0
+
+COMMAND: docker run --rm searchmend-17009-verifier:1.0 python tools/grade.py --solution solution/reference.patch
+RESULT: exit 0
+{
+  "mode": "solution",
+  "score": 100,
+  "passed": true,
+  "tests_run": 27,
+  "failures": 0,
+  "errors": 0,
+  "exit_code": 0,
+  "patch_apply_method": "python-unified",
+  "seconds": 121.247,
+  "audit": {
+    "clean": true,
+    "allowed_changed": [
+      "searchmend/checks.py",
+      "searchmend/diagnose.py",
+      "searchmend/repair.py"
+    ],
+    "violations": [],
+    "audited_starter_files": 20
+  }
+}
+
+COMMAND: docker run --rm searchmend-17009-verifier:1.0 python tools/grade.py --empty
+RESULT: exit 1
+{
+  "mode": "empty",
+  "score": 0,
+  "passed": false,
+  "tests_run": 27,
+  "failures": 0,
+  "errors": 68,
+  "exit_code": 1,
+  "seconds": 19.78,
+  "audit": {
+    "clean": true,
+    "allowed_changed": [],
+    "violations": [],
+    "audited_starter_files": 20
+  }
+}
+
+Test tail (solution): Ran 27 tests in 119.635s / OK

@@ -1,0 +1,22 @@
+{
+  "schema": "searchmend-run-v1",
+  "milestone": "M1",
+  "name": "事故档案与证据抽取",
+  "started_at": "2026-12-29T12:48:24Z",
+  "finished_at": "2026-12-29T12:50:10Z",
+  "duration_seconds": 106.0,
+  "wait_seconds": 0,
+  "token_usage": {
+    "input_tokens": 10210,
+    "output_tokens": 22591,
+    "cache_read_tokens": 524544,
+    "total_tokens": 557345,
+    "steps": 5
+  },
+  "status": "passed",
+  "evidence": [
+    "tools/gen_archives.py",
+    "tests/hidden/test_00_environment.py"
+  ],
+  "summary": "Deterministic generator produced 6 synthetic archives x 30,000 queries (~8.0 s, ~74 MB, not committed); regeneration byte-identical."
+}

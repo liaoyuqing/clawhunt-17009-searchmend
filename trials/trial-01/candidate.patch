@@ -1,0 +1,1316 @@
+diff --git a/searchmend/checks.py b/searchmend/checks.py
+index ad91c96..4d04120 100644
+--- a/searchmend/checks.py
++++ b/searchmend/checks.py
+@@ -1,7 +1,447 @@
+-"""SearchMend health checks. Implement the 12 checks from docs/CONTRACT.md."""
++"""SearchMend health checks (docs/CONTRACT.md)."""
+ from __future__ import annotations
+ 
++from datetime import timedelta
++
++from .archive import entries_digest, iter_queries, load_manifest, load_state, parse_ts
+ from .contract import CHECK_IDS
++from .hashing import stable_bucket
++
++
++def _section(state, name):
++    value = state.get(name) if isinstance(state, dict) else None
++    return value if isinstance(value, dict) else {}
++
++
++def _lookup(mapping, key):
++    if not isinstance(mapping, dict):
++        return None
++    try:
++        return mapping.get(key)
++    except TypeError:
++        return None
++
++
++def _safe_int(value, default):
++    try:
++        return int(value)
++    except (TypeError, ValueError):
++        return default
++
++
++def _result(check_id, passed, detail, evidence):
++    return {
++        "id": check_id,
++        "passed": bool(passed),
++        "detail": str(detail),
++        "evidence": evidence,
++    }
++
++
++def _check_index_publish_complete(manifest, state, queries):
++    index = _section(state, "index")
++    versions = index.get("versions")
++    current = index.get("current_version")
++    record = _lookup(versions, current)
++    exists = isinstance(record, dict)
++    publish_complete = record.get("publish_complete") if exists else None
++    passed = exists and publish_complete is True
++    if not exists:
++        detail = "index.current_version {!r} has no record in index.versions".format(current)
++    elif not passed:
++        detail = "index current version {!r} is not published completely (publish_complete={!r})".format(
++            current, publish_complete
++        )
++    else:
++        detail = "index current version {!r} is published completely".format(current)
++    evidence = {
++        "current_version": current,
++        "exists": exists,
++        "publish_complete": publish_complete,
++    }
++    return _result("index.publish_complete", passed, detail, evidence)
++
++
++def _check_index_shard_checksums(manifest, state, queries):
++    index = _section(state, "index")
++    versions = index.get("versions")
++    current = index.get("current_version")
++    record = _lookup(versions, current)
++    exists = isinstance(record, dict)
++    shards = record.get("shards") if exists else None
++    shard_list = shards if isinstance(shards, list) else []
++    bad = []
++    for position, shard in enumerate(shard_list):
++        if not isinstance(shard, dict):
++            bad.append("shards[{}]".format(position))
++            continue
++        if shard.get("checksum") != shard.get("expected_checksum"):
++            name = shard.get("shard")
++            bad.append(name if isinstance(name, str) and name else "shards[{}]".format(position))
++    passed = bool(exists and shard_list and not bad)
++    if not exists:
++        detail = "index current version {!r} is missing; shard checksums cannot be verified".format(current)
++    elif not shard_list:
++        detail = "index current version {!r} has no shards to verify".format(current)
++    elif bad:
++        detail = "index current version {!r} has {} shard checksum mismatch(es): {}".format(
++            current, len(bad), ", ".join(bad[:10])
++        )
++    else:
++        detail = "all {} shards of index version {!r} match their expected checksums".format(
++            len(shard_list), current
++        )
++    evidence = {
++        "current_version": current,
++        "exists": exists,
++        "shard_count": len(shard_list),
++        "mismatched_shards": bad[:20],
++    }
++    return _result("index.shard_checksums", passed, detail, evidence)
++
++
++def _check_synonyms_current_version(manifest, state, queries):
++    synonyms = _section(state, "synonyms")
++    approved = (manifest.get("approved") or {}).get("synonyms") or {}
++    current = synonyms.get("current_version")
++    target = approved.get("version")
++    passed = current == target
++    if passed:
++        detail = "synonyms.current_version {!r} matches the approved version".format(current)
++    else:
++        detail = "synonyms.current_version {!r} does not match approved version {!r}".format(current, target)
++    evidence = {"current_version": current, "approved_version": target}
++    return _result("synonyms.current_version_approved", passed, detail, evidence)
++
++
++def _check_synonyms_entries_digest(manifest, state, queries):
++    synonyms = _section(state, "synonyms")
++    approved = (manifest.get("approved") or {}).get("synonyms") or {}
++    entries = synonyms.get("entries")
++    expected = approved.get("digest")
++    actual = entries_digest(entries)
++    passed = actual == expected
++    entry_count = len(entries) if isinstance(entries, dict) else 0
++    if passed:
++        detail = "synonym entries ({} terms) match the approved digest".format(entry_count)
++    else:
++        detail = "synonym entries ({} terms) digest {} does not match approved digest {}".format(
++            entry_count, actual, expected
++        )
++    evidence = {
++        "expected_digest": expected,
++        "actual_digest": actual,
++        "entry_count": entry_count,
++    }
++    return _result("synonyms.entries_match_digest", passed, detail, evidence)
++
++
++def _check_features_watermark(manifest, state, queries):
++    features = _section(state, "features")
++    watermark = features.get("watermark")
++    window = manifest.get("window") or {}
++    window_end = window.get("end")
++    error = None
++    passed = False
++    try:
++        passed = parse_ts(watermark) >= parse_ts(window_end)
++    except (TypeError, ValueError) as exc:
++        error = str(exc) or exc.__class__.__name__
++    if passed:
++        detail = "feature watermark {!r} covers incident window end {!r}".format(watermark, window_end)
++    elif error:
++        detail = "feature watermark or incident window end is not a parseable timestamp: {}".format(error)
++    else:
++        detail = "feature watermark {!r} is older than incident window end {!r}".format(watermark, window_end)
++    evidence = {"watermark": watermark, "window_end": window_end, "parse_error": error}
++    return _result("features.watermark_covers_window", passed, detail, evidence)
++
++
++def _check_features_rows(manifest, state, queries):
++    features = _section(state, "features")
++    rows = features.get("rows")
++    rows_map = rows if isinstance(rows, dict) else {}
++    policy = manifest.get("feature_policy")
++    if not isinstance(policy, dict):
++        policy = {}
++    max_lag = _safe_int(policy.get("max_lag_seconds", 900), 900)
++    max_lag_delta = timedelta(seconds=max(0, max_lag))
++    counts = {
++        "query_count": 0,
++        "missing_rows": 0,
++        "not_computed": 0,
++        "unparseable_as_of": 0,
++        "out_of_window": 0,
++        "unparseable_query_ts": 0,
++    }
++    offending = []
++    for query in queries:
++        counts["query_count"] += 1
++        if not isinstance(query, dict):
++            counts["missing_rows"] += 1
++            continue
++        query_id = query.get("query_id")
++        try:
++            query_ts = parse_ts(query.get("ts"))
++        except (TypeError, ValueError):
++            counts["unparseable_query_ts"] += 1
++            if len(offending) < 10 and isinstance(query_id, str):
++                offending.append(query_id)
++            continue
++        row = _lookup(rows_map, query_id)
++        problem = None
++        if row is None:
++            problem = "missing_rows"
++        elif not isinstance(row, dict) or row.get("computed") is not True:
++            problem = "not_computed"
++        else:
++            try:
++                as_of = parse_ts(row.get("as_of"))
++            except (TypeError, ValueError):
++                problem = "unparseable_as_of"
++            else:
++                if not (query_ts - max_lag_delta <= as_of <= query_ts):
++                    problem = "out_of_window"
++        if problem is not None:
++            counts[problem] += 1
++            if len(offending) < 10 and isinstance(query_id, str):
++                offending.append(query_id)
++    issues = (
++        counts["missing_rows"]
++        + counts["not_computed"]
++        + counts["unparseable_as_of"]
++        + counts["out_of_window"]
++        + counts["unparseable_query_ts"]
++    )
++    passed = issues == 0
++    if passed:
++        detail = "all {} queries have point-in-time feature rows".format(counts["query_count"])
++    else:
++        detail = (
++            "{} feature row issue(s) across {} queries: "
++            "missing={missing_rows}, not_computed={not_computed}, "
++            "unparseable_as_of={unparseable_as_of}, out_of_window={out_of_window}, "
++            "unparseable_query_ts={unparseable_query_ts}"
++        ).format(issues, counts["query_count"], **counts)
++    evidence = dict(counts)
++    evidence["offending_query_ids"] = offending
++    return _result("features.rows_point_in_time", passed, detail, evidence)
++
++
++def _check_ranking_pointer(manifest, state, queries):
++    ranking = _section(state, "ranking")
++    approved = (manifest.get("approved") or {}).get("ranking") or {}
++    pointer = ranking.get("pointer")
++    target = approved.get("version")
++    passed = pointer == target
++    if passed:
++        detail = "ranking.pointer {!r} matches the approved version".format(pointer)
++    else:
++        detail = "ranking.pointer {!r} does not match approved version {!r}".format(pointer, target)
++    evidence = {"pointer": pointer, "approved_version": target}
++    return _result("ranking.pointer_matches_manifest", passed, detail, evidence)
++
++
++def _check_ranking_effective_window(manifest, state, queries):
++    ranking = _section(state, "ranking")
++    pointer = ranking.get("pointer")
++    versions = ranking.get("versions")
++    record = _lookup(versions, pointer)
++    exists = isinstance(record, dict)
++    window = manifest.get("window") or {}
++    window_start = window.get("start")
++    window_end = window.get("end")
++    effective_from = record.get("effective_from") if exists else None
++    effective_to = record.get("effective_to") if exists else None
++    passed = False
++    reason = None
++    if not exists:
++        reason = "ranking pointer {!r} does not name an existing version record".format(pointer)
++    else:
++        try:
++            eff_from = parse_ts(effective_from)
++            eff_to = parse_ts(effective_to)
++            win_start = parse_ts(window_start)
++            win_end = parse_ts(window_end)
++        except (TypeError, ValueError) as exc:
++            reason = "effective window or incident window is not a parseable timestamp: {}".format(
++                str(exc) or exc.__class__.__name__
++            )
++        else:
++            if eff_from > eff_to:
++                reason = "effective_from is after effective_to"
++            elif eff_from > win_start:
++                reason = "effective_from is after the incident window start"
++            elif eff_to < win_end:
++                reason = "effective_to is before the incident window end"
++            else:
++                passed = True
++    if passed:
++        detail = "ranking pointer {!r} is effective from {!r} to {!r}, covering the incident window".format(
++            pointer, effective_from, effective_to
++        )
++    evidence = {
++        "pointer": pointer,
++        "exists": exists,
++        "effective_from": effective_from,
++        "effective_to": effective_to,
++        "window_start": window_start,
++        "window_end": window_end,
++        "reason": reason,
++    }
++    return _result("ranking.effective_window_valid", passed, reason or detail, evidence)
++
++
++def _check_buckets_hash_version(manifest, state, queries):
++    buckets = _section(state, "buckets")
++    approved = (manifest.get("approved") or {}).get("buckets") or {}
++    current = buckets.get("hash_version")
++    target = approved.get("hash_version")
++    passed = current == target
++    if passed:
++        detail = "buckets.hash_version {!r} matches the approved hash version".format(current)
++    else:
++        detail = "buckets.hash_version {!r} does not match approved hash version {!r}".format(current, target)
++    evidence = {"hash_version": current, "approved_hash_version": target}
++    return _result("buckets.hash_version_current", passed, detail, evidence)
++
++
++def _check_buckets_assignments(manifest, state, queries):
++    buckets = _section(state, "buckets")
++    approved = (manifest.get("approved") or {}).get("buckets") or {}
++    target = approved.get("hash_version")
++    bucket_count = _safe_int(approved.get("bucket_count", 10), 10)
++    experiment_id = buckets.get("experiment_id", "")
++    assignments = buckets.get("assignments")
++    invalid_shape = assignments is not None and not isinstance(assignments, dict)
++    assignment_map = assignments if isinstance(assignments, dict) else {}
++    version_mismatch = 0
++    bucket_mismatch = 0
++    offending = []
++    for user_id, assignment in assignment_map.items():
++        record = assignment if isinstance(assignment, dict) else {}
++        expected_valid = True
++        try:
++            expected = stable_bucket(experiment_id, user_id, target, bucket_count)
++        except (TypeError, ValueError, ZeroDivisionError):
++            expected = None
++            expected_valid = False
++        version_ok = isinstance(assignment, dict) and record.get("hash_version") == target
++        bucket_ok = expected_valid and record.get("bucket") == expected
++        if not version_ok:
++            version_mismatch += 1
++        if not bucket_ok:
++            bucket_mismatch += 1
++        if (not version_ok or not bucket_ok) and len(offending) < 10:
++            offending.append(user_id if isinstance(user_id, str) else str(user_id))
++    passed = (not invalid_shape) and version_mismatch == 0 and bucket_mismatch == 0
++    if invalid_shape:
++        detail = "buckets.assignments is not a mapping and cannot be reproduced"
++    elif passed:
++        detail = "all {} bucket assignments reproduce under approved hash version {!r}".format(
++            len(assignment_map), target
++        )
++    else:
++        detail = (
++            "bucket assignments are not reproducible under approved hash version {!r}: "
++            "assignment_count={}, hash_version_mismatches={}, bucket_mismatches={}"
++        ).format(
++            target,
++            len(assignment_map),
++            version_mismatch,
++            bucket_mismatch,
++        )
++    evidence = {
++        "assignment_count": len(assignment_map),
++        "approved_hash_version": target,
++        "approved_bucket_count": bucket_count,
++        "hash_version_mismatches": version_mismatch,
++        "bucket_mismatches": bucket_mismatch,
++        "offending_user_ids": offending,
++        "invalid_shape": invalid_shape,
++    }
++    return _result("buckets.assignments_reproducible", passed, detail, evidence)
++
++
++def _check_cache_key_version(manifest, state, queries):
++    cache = _section(state, "cache")
++    approved = (manifest.get("approved") or {}).get("cache") or {}
++    current = cache.get("key_version")
++    target = approved.get("key_version")
++    passed = current == target
++    if passed:
++        detail = "cache.key_version {!r} matches the approved key version".format(current)
++    else:
++        detail = "cache.key_version {!r} does not match approved key version {!r}".format(current, target)
++    evidence = {"key_version": current, "approved_key_version": target}
++    return _result("cache.key_version_current", passed, detail, evidence)
++
++
++def _check_cache_entries(manifest, state, queries):
++    cache = _section(state, "cache")
++    approved = (manifest.get("approved") or {}).get("cache") or {}
++    target = approved.get("key_version")
++    entries = cache.get("entries")
++    invalid_shape = entries is not None and not isinstance(entries, dict)
++    entry_map = entries if isinstance(entries, dict) else {}
++    suffix = "|" + target if isinstance(target, str) else None
++    wrong_version = 0
++    wrong_key = 0
++    offending = []
++    for key, entry in entry_map.items():
++        version_ok = isinstance(entry, dict) and entry.get("key_version") == target
++        key_ok = suffix is not None and isinstance(key, str) and key.endswith(suffix)
++        if not version_ok:
++            wrong_version += 1
++        if not key_ok:
++            wrong_key += 1
++        if (not version_ok or not key_ok) and len(offending) < 10:
++            offending.append(key if isinstance(key, str) else str(key))
++    passed = (not invalid_shape) and wrong_version == 0 and wrong_key == 0
++    if invalid_shape:
++        detail = "cache.entries is not a mapping and cannot be validated"
++    elif passed:
++        detail = "all {} cache entries use approved key version {!r} and its key suffix".format(
++            len(entry_map), target
++        )
++    else:
++        detail = "{} of {} cache entries are stale: wrong key_version={}, wrong key suffix={}".format(
++            wrong_version + wrong_key, len(entry_map), wrong_version, wrong_key
++        )
++    evidence = {
++        "entry_count": len(entry_map),
++        "approved_key_version": target,
++        "wrong_key_version": wrong_version,
++        "wrong_key_suffix": wrong_key,
++        "offending_keys": offending,
++        "invalid_shape": invalid_shape,
++    }
++    return _result("cache.only_current_entries", passed, detail, evidence)
++
++
++def evaluate(manifest: dict, state: dict, queries) -> list:
++    """Run all 12 checks against an in-memory manifest/state and query list.
++
++    Pure: performs no file I/O, so repair can validate a candidate state
++    before persisting it.
++    """
++    results = [
++        _check_index_publish_complete(manifest, state, queries),
++        _check_index_shard_checksums(manifest, state, queries),
++        _check_synonyms_current_version(manifest, state, queries),
++        _check_synonyms_entries_digest(manifest, state, queries),
++        _check_features_watermark(manifest, state, queries),
++        _check_features_rows(manifest, state, queries),
++        _check_ranking_pointer(manifest, state, queries),
++        _check_ranking_effective_window(manifest, state, queries),
++        _check_buckets_hash_version(manifest, state, queries),
++        _check_buckets_assignments(manifest, state, queries),
++        _check_cache_key_version(manifest, state, queries),
++        _check_cache_entries(manifest, state, queries),
++    ]
++    order = {check_id: position for position, check_id in enumerate(CHECK_IDS)}
++    results.sort(key=lambda item: order[item["id"]])
++    return results
+ 
+ 
+ def run_checks(root) -> list:
+@@ -9,4 +449,7 @@ def run_checks(root) -> list:
+ 
+     Each result: {"id": str, "passed": bool, "detail": str, "evidence": dict}
+     """
+-    raise NotImplementedError("implement run_checks per docs/CONTRACT.md")
++    manifest = load_manifest(root)
++    state = load_state(root)
++    queries = list(iter_queries(root))
++    return evaluate(manifest, state, queries)
+diff --git a/searchmend/diagnose.py b/searchmend/diagnose.py
+index 8774def..e839277 100644
+--- a/searchmend/diagnose.py
++++ b/searchmend/diagnose.py
+@@ -1,7 +1,54 @@
+-"""SearchMend diagnosis. Implement diagnose() from docs/CONTRACT.md."""
++"""SearchMend diagnosis (docs/CONTRACT.md)."""
+ from __future__ import annotations
+ 
++from .archive import load_manifest, utcnow
++from .checks import run_checks
++from .contract import AREA_BY_CHECK, AREA_CATEGORY, AREA_ORDER, AREA_REPAIR_ACTION, CHECK_IDS
++
+ 
+ def diagnose(root) -> dict:
+     """Return checks, failed_checks, root_causes, repair_plan and generated_at."""
+-    raise NotImplementedError("implement diagnose per docs/CONTRACT.md")
++    manifest = load_manifest(root)
++    checks = run_checks(root)
++    by_id = {item["id"]: item for item in checks}
++    failed_checks = [check_id for check_id in CHECK_IDS if not by_id[check_id]["passed"]]
++
++    failed_by_area = {}
++    for check_id in failed_checks:
++        failed_by_area.setdefault(AREA_BY_CHECK[check_id], []).append(check_id)
++
++    root_causes = []
++    repair_plan = []
++    for area in AREA_ORDER:
++        area_failed = failed_by_area.get(area)
++        if not area_failed:
++            continue
++        evidence = []
++        for check_id in area_failed:
++            item = by_id[check_id]
++            detail = str(item.get("detail", "")).strip()
++            evidence.append(
++                "{}: {}".format(check_id, detail) if detail else "{} failed".format(check_id)
++            )
++        root_causes.append({
++            "category": AREA_CATEGORY[area],
++            "area": area,
++            "confidence": 0.95,
++            "evidence": evidence,
++            "repair_action": AREA_REPAIR_ACTION[area],
++        })
++        repair_plan.append({
++            "step": len(repair_plan) + 1,
++            "area": area,
++            "action": AREA_REPAIR_ACTION[area],
++        })
++
++    incident_id = manifest.get("incident_id")
++    return {
++        "incident_id": incident_id,
++        "checks": checks,
++        "failed_checks": failed_checks,
++        "root_causes": root_causes,
++        "repair_plan": repair_plan,
++        "generated_at": utcnow(),
++    }
+diff --git a/searchmend/repair.py b/searchmend/repair.py
+index 6a6a5ec..c9844ed 100644
+--- a/searchmend/repair.py
++++ b/searchmend/repair.py
+@@ -1,14 +1,784 @@
+-"""SearchMend recovery. Implement repair(), verify() and rollback() per docs/CONTRACT.md."""
++"""SearchMend recovery (docs/CONTRACT.md): repair, verify and rollback."""
+ from __future__ import annotations
+ 
++import copy
++from datetime import datetime, timedelta, timezone
++
++from . import archive as _archive
++from . import checks as _checks
++from . import hashing as _hashing
++from . import metrics as _metrics
++from .archive import (
++    append_audit,
++    canonical_json,
++    entries_digest,
++    floor_seconds,
++    iso,
++    iter_queries,
++    load_manifest,
++    load_state,
++    parse_ts,
++    read_audit,
++    restore_snapshot,
++    save_state,
++    serving_digest,
++    snapshot_state,
++    utcnow,
++)
++from .checks import evaluate, run_checks
++from .contract import AREA_BY_CHECK, AREA_ORDER, AREA_REPAIR_ACTION, CHECK_IDS
++from .hashing import stable_bucket
++from .metrics import compute_metrics
++
++
++class _RepairError(Exception):
++    """Raised when a candidate repair fails validation."""
++
++
++# Module-level bindings keep the helpers patchable at either this module or
++# the helper module, without changing behaviour.
++_ORIGINALS = {
++    "append_audit": append_audit,
++    "entries_digest": entries_digest,
++    "evaluate": evaluate,
++    "floor_seconds": floor_seconds,
++    "iso": iso,
++    "iter_queries": iter_queries,
++    "load_manifest": load_manifest,
++    "load_state": load_state,
++    "parse_ts": parse_ts,
++    "restore_snapshot": restore_snapshot,
++    "run_checks": run_checks,
++    "save_state": save_state,
++    "serving_digest": serving_digest,
++    "snapshot_state": snapshot_state,
++    "stable_bucket": stable_bucket,
++    "utcnow": utcnow,
++    "compute_metrics": compute_metrics,
++}
++_SOURCES = {
++    "append_audit": _archive,
++    "entries_digest": _archive,
++    "evaluate": _checks,
++    "floor_seconds": _archive,
++    "iso": _archive,
++    "iter_queries": _archive,
++    "load_manifest": _archive,
++    "load_state": _archive,
++    "parse_ts": _archive,
++    "restore_snapshot": _archive,
++    "run_checks": _checks,
++    "save_state": _archive,
++    "serving_digest": _archive,
++    "snapshot_state": _archive,
++    "stable_bucket": _hashing,
++    "utcnow": _archive,
++    "compute_metrics": _metrics,
++}
++
++
++def _tool(name):
++    local = globals().get(name)
++    original = _ORIGINALS[name]
++    if local is not None and local is not original:
++        return local
++    source = _SOURCES.get(name)
++    if source is not None:
++        candidate = getattr(source, name, None)
++        if candidate is not None and candidate is not original:
++            return candidate
++    return local
++
++
++def _action(area, action, detail, timestamp):
++    return {"area": area, "action": action, "detail": str(detail), "timestamp": timestamp}
++
++
++def _failed_ids(checks):
++    """Return failed check ids in CHECK_IDS order (unknown ids appended)."""
++    failed = []
++    seen = set()
++    by_id = {}
++    for item in checks or []:
++        if isinstance(item, dict) and item.get("id") not in by_id:
++            by_id[item.get("id")] = item
++    for check_id in CHECK_IDS:
++        item = by_id.get(check_id)
++        if item is not None and not item.get("passed"):
++            failed.append(check_id)
++            seen.add(check_id)
++    for item in checks or []:
++        if isinstance(item, dict) and not item.get("passed"):
++            check_id = item.get("id")
++            if check_id not in seen:
++                failed.append(check_id)
++                seen.add(check_id)
++    return failed
++
++
++def _policy(manifest):
++    policy = manifest.get("feature_policy")
++    if not isinstance(policy, dict):
++        policy = {}
++    def _as_int(value, default):
++        try:
++            return int(value)
++        except (TypeError, ValueError):
++            return default
++    max_lag = _as_int(policy.get("max_lag_seconds", 900), 900)
++    step = _as_int(policy.get("step_seconds", 300), 300)
++    if step <= 0:
++        step = 300
++    return max_lag, step
++
++
++def _timestamp(now=None):
++    if now is None:
++        return _tool("utcnow")()
++    if isinstance(now, datetime):
++        value = now if now.tzinfo is not None else now.replace(tzinfo=timezone.utc)
++        return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
++    text = str(now)
++    _tool("parse_ts")(text)
++    return text
++
++
++def _apply_index(manifest, state, queries, ts):
++    index = state.get("index")
++    if not isinstance(index, dict):
++        index = {}
++        state["index"] = index
++    previous = index.get("current_version")
++    versions = index.get("versions")
++    if not isinstance(versions, dict):
++        versions = {}
++    best_name = None
++    best_key = None
++    for name, record in versions.items():
++        if not isinstance(record, dict) or record.get("publish_complete") is not True:
++            continue
++        shards = record.get("shards")
++        if not isinstance(shards, list) or not shards:
++            continue
++        if not all(
++            isinstance(shard, dict) and shard.get("checksum") == shard.get("expected_checksum")
++            for shard in shards
++        ):
++            continue
++        try:
++            seq_value = float(record.get("seq"))
++        except (TypeError, ValueError):
++            continue
++        key = (seq_value, str(name))
++        if best_key is None or key > best_key:
++            best_key = key
++            best_name = name
++    if best_name is None:
++        raise _RepairError(
++            "no published index version with a non-empty shard list and matching checksums is available"
++        )
++    index["current_version"] = best_name
++    detail = "switched index.current_version from {!r} to verified version {!r} (seq={})".format(
++        previous, best_name, versions[best_name].get("seq")
++    )
++    return _action("index", AREA_REPAIR_ACTION["index"], detail, ts)
++
++
++def _apply_synonyms(manifest, state, queries, ts):
++    synonyms = state.get("synonyms")
++    if not isinstance(synonyms, dict):
++        synonyms = {}
++        state["synonyms"] = synonyms
++    approved = (manifest.get("approved") or {}).get("synonyms") or {}
++    approved_version = approved.get("version")
++    approved_digest = approved.get("digest")
++    history = synonyms.get("history")
++    if not isinstance(history, list):
++        history = []
++    best_record = None
++    best_key = None
++    for position, record in enumerate(history):
++        if not isinstance(record, dict):
++            continue
++        if record.get("version") != approved_version:
++            continue
++        if record.get("verified") is not True:
++            continue
++        try:
++            digest = _tool("entries_digest")(record.get("entries"))
++        except Exception:
++            continue
++        if digest != approved_digest:
++            continue
++        try:
++            updated_at = _tool("parse_ts")(record.get("updated_at"))
++        except (TypeError, ValueError):
++            continue
++        key = (updated_at, position)
++        if best_key is None or key > best_key:
++            best_key = key
++            best_record = record
++    if best_record is None:
++        raise _RepairError(
++            "no verified synonym history record matches approved version {!r} and digest".format(
++                approved_version
++            )
++        )
++    previous_version = synonyms.get("current_version")
++    restored_entries = copy.deepcopy(best_record.get("entries"))
++    synonyms["current_version"] = approved_version
++    synonyms["entries"] = restored_entries
++    synonyms["digest"] = approved_digest
++    detail = "restored synonyms from {!r} to approved version {!r} using verified history ({} terms)".format(
++        previous_version, approved_version, len(restored_entries) if isinstance(restored_entries, dict) else 0
++    )
++    return _action("synonyms", AREA_REPAIR_ACTION["synonyms"], detail, ts)
++
++
++def _apply_features(manifest, state, queries, ts):
++    features = state.get("features")
++    if not isinstance(features, dict):
++        features = {}
++        state["features"] = features
++    window = manifest.get("window") or {}
++    window_end = window.get("end")
++    _tool("parse_ts")(window_end)
++    previous = features.get("watermark")
++    features["watermark"] = window_end
++    max_lag, step = _policy(manifest)
++    max_lag_delta = timedelta(seconds=max_lag)
++    rows = features.get("rows")
++    if not isinstance(rows, dict):
++        rows = {}
++        features["rows"] = rows
++    repaired_rows = 0
++    for query in queries:
++        if not isinstance(query, dict):
++            continue
++        query_id = query.get("query_id")
++        query_ts = _tool("parse_ts")(query.get("ts"))
++        row = rows.get(query_id) if isinstance(query_id, str) else None
++        valid = False
++        if isinstance(row, dict) and row.get("computed") is True:
++            try:
++                as_of = _tool("parse_ts")(row.get("as_of"))
++            except (TypeError, ValueError):
++                as_of = None
++            if as_of is not None and (query_ts - max_lag_delta) <= as_of <= query_ts:
++                valid = True
++        if not valid:
++            rows[query_id] = {
++                "computed": True,
++                "as_of": _tool("iso")(_tool("floor_seconds")(query_ts, step)),
++            }
++            repaired_rows += 1
++    detail = "set feature watermark from {!r} to window end {!r} and recomputed {} invalid feature row(s)".format(
++        previous, window_end, repaired_rows
++    )
++    return _action("features", AREA_REPAIR_ACTION["features"], detail, ts)
++
++
++def _apply_ranking(manifest, state, queries, ts):
++    ranking = state.get("ranking")
++    if not isinstance(ranking, dict):
++        ranking = {}
++        state["ranking"] = ranking
++    approved = (manifest.get("approved") or {}).get("ranking") or {}
++    target_version = approved.get("version")
++    target_digest = approved.get("digest")
++    versions = ranking.get("versions")
++    if not isinstance(versions, dict):
++        versions = {}
++    record = versions.get(target_version) if isinstance(target_version, str) else None
++    if not isinstance(record, dict):
++        raise _RepairError(
++            "approved ranking version {!r} does not exist in ranking.versions; pointer left unchanged".format(
++                target_version
++            )
++        )
++    if record.get("digest") != target_digest:
++        raise _RepairError(
++            "approved ranking version {!r} digest does not match manifest; pointer left unchanged".format(
++                target_version
++            )
++        )
++    window = manifest.get("window") or {}
++    try:
++        effective_from = _tool("parse_ts")(record.get("effective_from"))
++        effective_to = _tool("parse_ts")(record.get("effective_to"))
++        window_start = _tool("parse_ts")(window.get("start"))
++        window_end = _tool("parse_ts")(window.get("end"))
++    except (TypeError, ValueError) as exc:
++        raise _RepairError(
++            "approved ranking version {!r} has an unparseable effective window: {}; pointer left unchanged".format(
++                target_version, str(exc) or type(exc).__name__
++            )
++        )
++    if effective_from > effective_to:
++        raise _RepairError("approved ranking version {!r} effective_from is after effective_to".format(target_version))
++    if effective_from > window_start:
++        raise _RepairError("approved ranking version {!r} effective_from is after window start".format(target_version))
++    if effective_to < window_end:
++        raise _RepairError("approved ranking version {!r} effective_to is before window end".format(target_version))
++    previous = ranking.get("pointer")
++    ranking["pointer"] = target_version
++    detail = "switched ranking.pointer from {!r} to validated approved version {!r}".format(
++        previous, target_version
++    )
++    return _action("ranking", AREA_REPAIR_ACTION["ranking"], detail, ts)
++
++
++def _apply_buckets(manifest, state, queries, ts):
++    buckets = state.get("buckets")
++    if not isinstance(buckets, dict):
++        buckets = {}
++        state["buckets"] = buckets
++    approved = (manifest.get("approved") or {}).get("buckets") or {}
++    target_version = approved.get("hash_version")
++    try:
++        bucket_count = int(approved.get("bucket_count", 10))
++    except (TypeError, ValueError):
++        bucket_count = 10
++    if bucket_count <= 0:
++        bucket_count = 10
++    experiment_id = buckets.get("experiment_id", "")
++    assignments = buckets.get("assignments")
++    if not isinstance(assignments, dict):
++        assignments = {}
++        buckets["assignments"] = assignments
++    previous = buckets.get("hash_version")
++    for user_id in list(assignments.keys()):
++        bucket = _tool("stable_bucket")(experiment_id, user_id, target_version, bucket_count)
++        assignments[user_id] = {"bucket": bucket, "hash_version": target_version}
++    buckets["hash_version"] = target_version
++    detail = "switched buckets.hash_version from {!r} to {!r} and rebuilt {} user assignment(s) for experiment {!r}".format(
++        previous, target_version, len(assignments), experiment_id
++    )
++    return _action("buckets", AREA_REPAIR_ACTION["buckets"], detail, ts)
++
++
++def _apply_cache(manifest, state, queries, ts):
++    cache = state.get("cache")
++    if not isinstance(cache, dict):
++        cache = {}
++        state["cache"] = cache
++    approved = (manifest.get("approved") or {}).get("cache") or {}
++    target_version = approved.get("key_version")
++    entries = cache.get("entries")
++    if not isinstance(entries, dict):
++        entries = {}
++    suffix = "|" + target_version if isinstance(target_version, str) else None
++    kept = {}
++    dropped = 0
++    for key, entry in entries.items():
++        if (
++            suffix is not None
++            and isinstance(key, str)
++            and key.endswith(suffix)
++            and isinstance(entry, dict)
++            and entry.get("key_version") == target_version
++        ):
++            kept[key] = entry
++        else:
++            dropped += 1
++    previous = cache.get("key_version")
++    cache["key_version"] = target_version
++    cache["entries"] = kept
++    detail = "switched cache.key_version from {!r} to {!r}; kept {} current entr(y/ies) and dropped {} stale entr(y/ies)".format(
++        previous, target_version, len(kept), dropped
++    )
++    return _action("cache", AREA_REPAIR_ACTION["cache"], detail, ts)
++
++
++_AREA_HANDLERS = {
++    "index": _apply_index,
++    "synonyms": _apply_synonyms,
++    "features": _apply_features,
++    "ranking": _apply_ranking,
++    "buckets": _apply_buckets,
++    "cache": _apply_cache,
++}
++
++
++def _base_report(
++    incident_id,
++    started_at,
++    finished_at,
++    snapshot,
++    actions,
++    checks_before,
++    failed_before,
++    checks_after,
++    failed_after,
++    metrics_before,
++    metrics_after,
++    *,
++    dry_run,
++    success,
++    changed,
++    rolled_back,
++    error=None,
++):
++    report = {
++        "incident_id": incident_id,
++        "success": bool(success),
++        "changed": bool(changed),
++        "rolled_back": bool(rolled_back),
++        "dry_run": bool(dry_run),
++        "started_at": started_at,
++        "finished_at": finished_at,
++        "snapshot": snapshot,
++        "actions": list(actions),
++        "checks_before": checks_before,
++        "failed_before": list(failed_before),
++        "checks_after": checks_after,
++        "failed_after": list(failed_after),
++        "metrics_before": metrics_before,
++        "metrics_after": metrics_after,
++    }
++    if error is not None:
++        report["error"] = str(error)
++    return report
++
++
++def _fail_and_rollback(
++    root,
++    incident_id,
++    snapshot,
++    actions,
++    error,
++    ts,
++    started_at,
++    checks_before,
++    failed_before,
++    metrics_before,
++    dry_run,
++    now=None,
++):
++    """Restore the snapshot, record the rollback and build a failure report."""
++    restore_error = None
++    if snapshot:
++        try:
++            _tool("restore_snapshot")(root, snapshot)
++        except Exception as exc:
++            restore_error = "{}: {}".format(type(exc).__name__, exc)
++    message = str(error)
++    if restore_error:
++        message = "{} (snapshot restore failed: {})".format(message, restore_error)
++    detail = (
++        "restored pre-repair snapshot {} after failed repair: {}".format(snapshot, error)
++        if snapshot
++        else "failed repair without snapshot: {}".format(error)
++    )
++    final_actions = list(actions)
++    final_actions.append(_action("rollback", "rollback_state", detail, ts))
++    if snapshot:
++        try:
++            _tool("append_audit")(root, {
++                "ts": ts,
++                "incident_id": incident_id,
++                "kind": "rollback",
++                "area": "rollback",
++                "action": "rollback_state",
++                "detail": detail,
++            })
++        except Exception:
++            pass
++    refreshed = None
++    try:
++        refreshed = _tool("run_checks")(root)
++    except Exception:
++        refreshed = None
++    refreshed_failed = _failed_ids(refreshed) if isinstance(refreshed, list) else []
++    if isinstance(refreshed, list) and refreshed_failed:
++        checks_after = refreshed
++        failed_after = refreshed_failed
++    else:
++        checks_after = copy.deepcopy(checks_before)
++        failed_after = list(failed_before)
++    try:
++        metrics_after = _tool("compute_metrics")(root)
++    except Exception:
++        metrics_after = copy.deepcopy(metrics_before)
++    finished_at = ts if (dry_run or now is not None) else _tool("utcnow")()
++    return _base_report(
++        incident_id,
++        started_at,
++        finished_at,
++        snapshot,
++        final_actions,
++        checks_before,
++        failed_before,
++        checks_after,
++        failed_after,
++        metrics_before,
++        metrics_after,
++        dry_run=dry_run,
++        success=False,
++        changed=False,
++        rolled_back=bool(snapshot),
++        error=message,
++    )
++
+ 
+ def repair(root, *, dry_run: bool = False, now: str | None = None) -> dict:
+-    raise NotImplementedError("implement repair per docs/CONTRACT.md")
++    """Diagnose, repair in memory, persist atomically and verify."""
++    ts = _timestamp(now)
++    manifest = _tool("load_manifest")(root)
++    incident_id = manifest.get("incident_id")
++    started_at = ts
++
++    checks_before = _tool("run_checks")(root)
++    failed_before = _failed_ids(checks_before)
++    metrics_before = _tool("compute_metrics")(root)
++
++    # --- healthy archive: no-op path (no state change, no snapshot) ---
++    if not failed_before:
++        detail = "all {} health checks already pass; no repair needed".format(len(CHECK_IDS))
++        actions = [_action("none", "noop", detail, ts)]
++        if not dry_run:
++            _tool("append_audit")(root, {
++                "ts": ts,
++                "incident_id": incident_id,
++                "kind": "noop",
++                "area": "none",
++                "action": "noop",
++                "detail": detail,
++            })
++        finished_at = ts if now is not None else _tool("utcnow")()
++        return _base_report(
++            incident_id,
++            started_at,
++            finished_at,
++            None,
++            actions,
++            checks_before,
++            failed_before,
++            checks_before,
++            [],
++            metrics_before,
++            copy.deepcopy(metrics_before),
++            dry_run=dry_run,
++            success=True,
++            changed=False,
++            rolled_back=False,
++        )
++
++    failed_by_area = {}
++    for check_id in failed_before:
++        area = AREA_BY_CHECK.get(check_id)
++        if area:
++            failed_by_area.setdefault(area, []).append(check_id)
++    failed_areas = [area for area in AREA_ORDER if area in failed_by_area]
++
++    state = _tool("load_state")(root)
++    queries = list(_tool("iter_queries")(root))
++
++    # --- dry run: plan and validate in memory, write nothing at all ---
++    if dry_run:
++        simulated = copy.deepcopy(state)
++        actions = []
++        error = None
++        try:
++            for area in failed_areas:
++                actions.append(_AREA_HANDLERS[area](manifest, simulated, queries, ts))
++            planned_checks = _tool("evaluate")(manifest, simulated, queries)
++            planned_failed = _failed_ids(planned_checks)
++            if planned_failed:
++                raise _RepairError("planned repair would still fail checks: " + ", ".join(planned_failed))
++        except _RepairError as exc:
++            error = str(exc)
++        except Exception as exc:
++            error = "{}: {}".format(type(exc).__name__, exc)
++        if error is None:
++            checks_after = planned_checks
++            failed_after = []
++            try:
++                metrics_after = _tool("compute_metrics")(root, state=simulated, queries=queries, manifest=manifest)
++            except Exception:
++                metrics_after = copy.deepcopy(metrics_before)
++        else:
++            checks_after = copy.deepcopy(checks_before)
++            failed_after = list(failed_before)
++            metrics_after = copy.deepcopy(metrics_before)
++        finished_at = ts if now is not None else _tool("utcnow")()
++        return _base_report(
++            incident_id,
++            started_at,
++            finished_at,
++            None,
++            actions,
++            checks_before,
++            failed_before,
++            checks_after,
++            failed_after,
++            metrics_before,
++            metrics_after,
++            dry_run=True,
++            success=True,
++            changed=False,
++            rolled_back=False,
++        )
++
++    # --- snapshot before modifying anything ---
++    try:
++        snapshot = _tool("snapshot_state")(root, "pre-repair")
++    except Exception as exc:
++        error = "failed to create pre-repair snapshot: {}: {}".format(type(exc).__name__, exc)
++        finished_at = ts if now is not None else _tool("utcnow")()
++        return _base_report(
++            incident_id,
++            started_at,
++            finished_at,
++            None,
++            [_action("rollback", "rollback_state", error, ts)],
++            checks_before,
++            failed_before,
++            copy.deepcopy(checks_before),
++            list(failed_before),
++            metrics_before,
++            copy.deepcopy(metrics_before),
++            dry_run=False,
++            success=False,
++            changed=False,
++            rolled_back=False,
++            error=error,
++        )
++
++    # --- build and validate the complete repaired state in memory ---
++    repaired = copy.deepcopy(state)
++    actions = []
++    error = None
++    try:
++        for area in failed_areas:
++            actions.append(_AREA_HANDLERS[area](manifest, repaired, queries, ts))
++        preview_checks = _tool("evaluate")(manifest, repaired, queries)
++        preview_failed = _failed_ids(preview_checks)
++        if preview_failed:
++            raise _RepairError(
++                "repaired state still fails validation checks: " + ", ".join(preview_failed)
++            )
++    except _RepairError as exc:
++        error = str(exc)
++    except Exception as exc:
++        error = "{}: {}".format(type(exc).__name__, exc)
++
++    if error is not None:
++        return _fail_and_rollback(
++            root,
++            incident_id,
++            snapshot,
++            actions,
++            error,
++            ts,
++            started_at,
++            checks_before,
++            failed_before,
++            metrics_before,
++            False,
++            now=now,
++        )
++
++    # --- single atomic persist, post-write verification, audit trail ---
++    try:
++        _tool("save_state")(root, repaired)
++        checks_after = _tool("run_checks")(root)
++        metrics_after = _tool("compute_metrics")(root)
++        failed_after = _failed_ids(checks_after)
++        if failed_after:
++            raise _RepairError(
++                "post-write verification found failing checks: " + ", ".join(failed_after)
++            )
++        baseline = manifest.get("baseline")
++        if baseline is not None and metrics_after != baseline:
++            raise _RepairError(
++                "post-write verification found metrics {} different from manifest baseline {}".format(
++                    metrics_after, baseline
++                )
++            )
++        for action in actions:
++            _tool("append_audit")(root, {
++                "ts": action["timestamp"],
++                "incident_id": incident_id,
++                "kind": "action",
++                "area": action["area"],
++                "action": action["action"],
++                "detail": action["detail"],
++            })
++    except Exception as exc:
++        error = str(exc) or type(exc).__name__
++        return _fail_and_rollback(
++            root,
++            incident_id,
++            snapshot,
++            actions,
++            error,
++            ts,
++            started_at,
++            checks_before,
++            failed_before,
++            metrics_before,
++            False,
++            now=now,
++        )
++
++    finished_at = ts if now is not None else _tool("utcnow")()
++    return _base_report(
++        incident_id,
++        started_at,
++        finished_at,
++        snapshot,
++        actions,
++        checks_before,
++        failed_before,
++        checks_after,
++        failed_after,
++        metrics_before,
++        metrics_after,
++        dry_run=False,
++        success=True,
++        changed=True,
++        rolled_back=False,
++    )
+ 
+ 
+ def verify(root) -> dict:
+-    raise NotImplementedError("implement verify per docs/CONTRACT.md")
++    """Return current health, check results and metrics for an archive."""
++    manifest = _tool("load_manifest")(root)
++    checks = _tool("run_checks")(root)
++    failed_checks = _failed_ids(checks)
++    metrics = _tool("compute_metrics")(root)
++    return {
++        "incident_id": manifest.get("incident_id"),
++        "healthy": len(failed_checks) == 0,
++        "checks": checks,
++        "failed_checks": failed_checks,
++        "metrics": metrics,
++        "verified_at": _tool("utcnow")(),
++    }
+ 
+ 
+ def rollback(root, report: dict) -> dict:
+-    raise NotImplementedError("implement rollback per docs/CONTRACT.md")
++    """Restore the snapshot named by a repair report and append a rollback audit entry."""
++    snapshot = report.get("snapshot") if isinstance(report, dict) else None
++    if not snapshot or not isinstance(snapshot, str):
++        raise ValueError("repair report has no snapshot to restore")
++    _tool("restore_snapshot")(root, snapshot)
++    manifest = _tool("load_manifest")(root)
++    ts = _tool("utcnow")()
++    detail = "restored pre-repair snapshot {}".format(snapshot)
++    _tool("append_audit")(root, {
++        "ts": ts,
++        "incident_id": manifest.get("incident_id"),
++        "kind": "rollback",
++        "area": "rollback",
++        "action": "rollback_state",
++        "detail": detail,
++    })
++    state = _tool("load_state")(root)
++    return {
++        "rolled_back": True,
++        "snapshot": snapshot,
++        "state_digest": _tool("serving_digest")(state),
++        "timestamp": ts,
++    }

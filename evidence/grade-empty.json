@@ -1,0 +1,19 @@
+{
+  "mode": "empty",
+  "score": 0,
+  "passed": false,
+  "tests_run": 27,
+  "failures": 0,
+  "errors": 68,
+  "exit_code": 1,
+  "patch": null,
+  "data": "<generated-data-dir>",
+  "audit": {
+    "clean": true,
+    "allowed_changed": [],
+    "violations": [],
+    "audited_starter_files": 20
+  },
+  "seconds": 8.25,
+  "log_tail": " docs/CONTRACT.md\")\nNotImplementedError: implement repair per docs/CONTRACT.md\n\n======================================================================\nERROR: test_check_cli_reports_failure_and_json (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_check_cli_reports_failure_and_json)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<local-path>", line 21, in test_check_cli_reports_failure_and_json\n    payload = json.loads(proc.stdout)\n              ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<local-path>", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<local-path>", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<local-path>", line 355, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n\n======================================================================\nERROR: test_diagnose_and_repair_within_generous_budget (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_diagnose_and_repair_within_generous_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<local-path>", line 41, in test_diagnose_and_repair_within_generous_budget\n    diagnose(DATA / \"inc-03\")\n  File \"<local-path>", line 7, in diagnose\n    raise NotImplementedError(\"implement diagnose per docs/CONTRACT.md\")\nNotImplementedError: implement diagnose per docs/CONTRACT.md\n\n======================================================================\nERROR: test_verify_cli_on_repaired_archive (tests.hidden.test_08_cli_performance.CliPerformanceTests.test_verify_cli_on_repaired_archive)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<local-path>", line 27, in test_verify_cli_on_repaired_archive\n    path, _report = repaired(\"inc-06\")\n                    ^^^^^^^^^^^^^^^^^^\n  File \"<local-path>", line 63, in repaired\n    report = repair_module.repair(dst)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<local-path>", line 6, in repair\n    raise NotImplementedError(\"implement repair per docs/CONTRACT.md\")\nNotImplementedError: implement repair per docs/CONTRACT.md\n\n----------------------------------------------------------------------\nRan 27 tests in 7.287s\n\nFAILED (errors=68)\n"
+}

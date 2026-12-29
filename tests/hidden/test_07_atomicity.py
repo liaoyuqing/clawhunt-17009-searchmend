@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest import mock
 
-from support import ensure_data, fresh_copy
+from tests.hidden.support import ensure_data, fresh_copy
 from searchmend import archive as archive_module
 from searchmend import repair as repair_module
 from searchmend.archive import load_state
@@ -33,8 +33,12 @@ class AtomicityTests(unittest.TestCase):
 
         targets = [(archive_module, "save_state")]
         repair_mod = sys.modules.get("searchmend.repair")
-        if repair_mod is not None and hasattr(repair_mod, "save_state"):
-            targets.append((repair_mod, "save_state"))
+        if repair_mod is not None:
+            # Support any import style: "from .archive import save_state as _save"
+            # binds the original function object under an arbitrary module name.
+            for attr, value in list(vars(repair_mod).items()):
+                if value is real_save:
+                    targets.append((repair_mod, attr))
         stack = contextlib.ExitStack()
         for module, attr in targets:
             stack.enter_context(mock.patch.object(module, attr, flaky_save))

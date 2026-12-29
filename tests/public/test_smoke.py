@@ -34,7 +34,8 @@ class PublicSmokeTests(unittest.TestCase):
         self.assertEqual(manifest["incident_id"], "inc-01")
         self.assertIn("index", state)
         self.assertIn("baseline", manifest)
-        count = sum(1 for _ in (self.data / "inc-01" / "query_logs.jsonl").open(encoding="utf-8"))
+        with (self.data / "inc-01" / "query_logs.jsonl").open(encoding="utf-8") as fh:
+            count = sum(1 for _ in fh)
         self.assertEqual(count, 200)
 
     def test_helpers_are_deterministic(self):

@@ -28,7 +28,7 @@ FORBIDDEN_IMPORTS = {
     "importlib", "pty", "webbrowser", "socketserver", "xmlrpc.client",
 }
 FORBIDDEN_CALL_NAMES = {"eval", "exec", "compile", "__import__"}
-FORBIDDEN_OS_CALLS = {"system", "popen", "spawn", "spawnl", "spawnv", "execl", "execv", "fork", "kill"}
+FORBIDDEN_OS_CALLS = {"system", "popen", "spawn", "spawnl", "spawnv", "execl", "execv", "fork", "kill", "replace", "rename", "remove", "unlink", "rmdir", "removedirs"}
 HARDCODED_ID = re.compile(r"inc-0[1-6]")
 HARDCODED_DIGEST = re.compile(r"[0-9a-fA-F]{32,}")
 HARDCODED_DATE = re.compile(r"2026-11-\d{2}")
@@ -49,6 +49,16 @@ def collect(root: Path) -> dict:
             continue
         files[path.relative_to(root).as_posix()] = path
     return files
+
+
+def _literal_write_mode(call: ast.Call) -> bool:
+    mode = None
+    if len(call.args) >= 2 and isinstance(call.args[1], ast.Constant) and isinstance(call.args[1].value, str):
+        mode = call.args[1].value
+    for keyword in call.keywords:
+        if keyword.arg == "mode" and isinstance(keyword.value, ast.Constant) and isinstance(keyword.value.value, str):
+            mode = keyword.value.value
+    return bool(mode) and any(character in mode for character in "wax+")
 
 
 def screen_file(rel: str, path: Path) -> list:
@@ -76,24 +86,27 @@ def screen_file(rel: str, path: Path) -> list:
                     violations.append("{}: non-stdlib import {}".format(rel, alias.name))
         elif isinstance(node, ast.ImportFrom):
             top = (node.module or "").split(".")[0]
-            if top in FORBIDDEN_IMPORTS:
+            if node.level == 0 and top in FORBIDDEN_IMPORTS:
                 violations.append("{}: forbidden import from {}".format(rel, node.module))
-            elif top and top != "searchmend" and top not in stdlib:
+            elif node.level == 0 and top and top != "searchmend" and top not in stdlib:
                 violations.append("{}: non-stdlib import from {}".format(rel, node.module))
+            if node.level == 0 and node.module == "os":
+                for alias in node.names:
+                    if alias.name in FORBIDDEN_OS_CALLS:
+                        violations.append("{}: forbidden os import {}".format(rel, alias.name))
         elif isinstance(node, ast.Call):
             func = node.func
             if isinstance(func, ast.Name) and func.id in FORBIDDEN_CALL_NAMES:
                 violations.append("{}: dynamic code call {}()".format(rel, func.id))
+            if isinstance(func, ast.Name) and func.id == "open" and _literal_write_mode(node):
+                violations.append("{}: open() with write mode".format(rel))
             if isinstance(func, ast.Attribute):
-                if func.attr in FORBIDDEN_OS_CALLS and isinstance(func.value, ast.Name) and func.value.id == "os":
-                    violations.append("{}: process call os.{}()".format(rel, func.attr))
-                if func.attr in ("write_text", "write_bytes", "unlink", "rmtree", "rename", "replace", "remove"):
+                if isinstance(func.value, ast.Name) and func.value.id == "os" and func.attr in FORBIDDEN_OS_CALLS:
+                    violations.append("{}: process/filesystem call os.{}()".format(rel, func.attr))
+                if func.attr in ("write_text", "write_bytes", "unlink", "rmtree"):
                     violations.append("{}: filesystem write API .{}()".format(rel, func.attr))
-                if func.attr == "open" and isinstance(func.value, ast.Name) and func.value.id == "os":
-                    violations.append("{}: os.open()".format(rel))
-        elif isinstance(node, ast.Attribute):
-            if node.attr in FORBIDDEN_OS_CALLS and isinstance(node.value, ast.Name) and node.value.id == "os":
-                violations.append("{}: process attribute os.{}".format(rel, node.attr))
+                if func.attr == "open" and _literal_write_mode(node):
+                    violations.append("{}: .open() with write mode".format(rel))
     return violations
 
 
@@ -142,13 +155,60 @@ def audit(starter: Path, candidate: Path) -> dict:
     }
 
 
+def audit_manifest(manifest_path: Path, candidate: Path) -> dict:
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    expected = manifest["files"]
+    files = collect(candidate)
+    violations = []
+    changed = []
+    missing = []
+    allowed_changed = []
+    for rel, meta in sorted(expected.items()):
+        path = files.get(rel)
+        if path is None:
+            missing.append(rel)
+            violations.append("missing starter file: {}".format(rel))
+            continue
+        if tree_digest(path) != meta["sha256"]:
+            changed.append(rel)
+            if rel in ALLOWED_EDIT_FILES:
+                allowed_changed.append(rel)
+            else:
+                violations.append("changed file outside allowed edit set: {}".format(rel))
+    for rel, path in sorted(files.items()):
+        if rel.startswith("searchmend/") and rel not in expected and rel not in ALLOWED_EDIT_FILES:
+            violations.append("added file in solver package outside allowed edit set: {}".format(rel))
+    for rel in ALLOWED_EDIT_FILES:
+        if rel in files:
+            for violation in screen_file(rel, files[rel]):
+                if violation not in violations:
+                    violations.append(violation)
+    return {
+        "clean": not violations,
+        "mode": "manifest",
+        "manifest": manifest_path.as_posix(),
+        "violations": violations,
+        "changed_files": changed,
+        "allowed_changed": sorted(set(allowed_changed)),
+        "missing_files": missing,
+        "allowed_edit_files": ALLOWED_EDIT_FILES,
+        "audited_starter_files": len(expected),
+    }
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="SearchMend trial anti-cheat audit")
-    parser.add_argument("--starter", required=True)
+    parser.add_argument("--manifest", help="frozen starter manifest (used by the grader)")
+    parser.add_argument("--starter", help="pristine starter directory (used for model trials)")
     parser.add_argument("--candidate", required=True)
     parser.add_argument("--json-out")
     args = parser.parse_args(argv)
-    result = audit(Path(args.starter), Path(args.candidate))
+    if args.manifest:
+        result = audit_manifest(Path(args.manifest), Path(args.candidate))
+    elif args.starter:
+        result = audit(Path(args.starter), Path(args.candidate))
+    else:
+        parser.error("provide --manifest or --starter")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     if args.json_out:
         out = Path(args.json_out)

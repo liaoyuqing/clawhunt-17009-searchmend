@@ -1,0 +1,22 @@
+{
+  "schema": "searchmend-run-v1",
+  "milestone": "M3",
+  "name": "索引、同义词、配置修复",
+  "started_at": "2026-12-29T12:54:30Z",
+  "finished_at": "2026-12-29T13:02:00Z",
+  "duration_seconds": 450.0,
+  "wait_seconds": 0,
+  "token_usage": {
+    "input_tokens": 1541,
+    "output_tokens": 10980,
+    "cache_read_tokens": 779008,
+    "total_tokens": 791529,
+    "steps": 6
+  },
+  "status": "passed",
+  "evidence": [
+    "solution/reference.patch",
+    "mutants/results.json"
+  ],
+  "summary": "Verified index rollback, synonym restore, ranking pointer switch with target validation; hidden trap and atomicity tests kill mutants M1 and M4."
+}

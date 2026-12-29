@@ -1,0 +1,34 @@
+version = "1.0"
+
+[metadata]
+id = "searchmend-incident-recovery"
+name = "SearchMend: search and recommendation incident diagnosis and recovery"
+category = "search-and-recommendation"
+subcategory = "fault-diagnosis-and-recovery"
+difficulty = "expert"
+tags = ["search", "recommendation", "incident-response", "debugging", "recovery"]
+synthetic_data = true
+
+[task]
+instruction = "instruction.md"
+time_limit_sec = 21600
+max_turns = 200
+
+[environment]
+dockerfile = "Dockerfile"
+workdir = "/workspace"
+cpus = 2
+memory_mb = 2048
+network = "none_after_build"
+python = "3.11"
+
+[verifier]
+command = "python tools/grade.py --solution solution/reference.patch"
+empty_command = "python tools/grade.py --empty"
+timeout_sec = 1800
+score = "100 if all hidden tests pass else 0"
+
+[data]
+generator = "tools/gen_archives.py"
+default_queries_per_archive = 30000
+archives = 6

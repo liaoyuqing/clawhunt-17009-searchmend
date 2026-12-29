@@ -1,9 +1,9 @@
-"""AC2/AC3: the twelve checks flag exactly the injected fault in each archive."""
+﻿"""AC2/AC3: the twelve checks flag exactly the injected fault in each archive."""
 from __future__ import annotations
 
 import unittest
 
-from support import DATA, EXPECTED, ensure_data
+from tests.hidden.support import DATA, EXPECTED, ensure_data
 from searchmend import checks
 from searchmend.contract import CHECK_IDS
 

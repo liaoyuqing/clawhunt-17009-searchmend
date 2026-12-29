@@ -1,9 +1,9 @@
-"""AC2: detailed assertions on each repair action and preservation boundaries."""
+﻿"""AC2: detailed assertions on each repair action and preservation boundaries."""
 from __future__ import annotations
 
 import unittest
 
-from support import DATA, ensure_data, read_json, repaired
+from tests.hidden.support import DATA, ensure_data, read_json, repaired
 from searchmend.archive import entries_digest, iter_queries, load_manifest, load_state, parse_ts, read_audit, serving_digest
 from searchmend.hashing import stable_bucket
 

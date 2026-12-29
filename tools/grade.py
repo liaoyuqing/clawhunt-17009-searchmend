@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -16,7 +17,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA = REPO_ROOT / ".data" / "archives"
-COPY_ITEMS = ["searchmend", "tests", "tools", "docs", "instruction.md", "TASK.md", "README.md", "task.toml"]
+COPY_ITEMS = ["searchmend", "tests", "tools", "docs", "instruction.md", "TASK.md", "README.md", "task.toml", "LICENSE", "DATA_LICENSE"]
 
 
 def run(cmd, cwd=None, env=None, timeout=1200):
@@ -118,6 +119,94 @@ def prepare_workspace(tmp: Path) -> Path:
     return work
 
 
+def _apply_unified_diff_python(work: Path, patch_path: Path) -> tuple[int, str]:
+    """Minimal unified-diff applier so grading works without git (offline slim image)."""
+    text = patch_path.read_text(encoding="utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    sections = re.split(r"(?m)^diff --git .*$", text)[1:]
+    if not sections:
+        return 1, "no diff sections found"
+    try:
+        for section in sections:
+            lines = section.splitlines()
+            index = 0
+            old_path = None
+            new_path = None
+            while index < len(lines) and not lines[index].startswith("@@"):
+                line = lines[index]
+                if line.startswith("--- "):
+                    old_path = line[4:].split("\t")[0].strip()
+                elif line.startswith("+++ "):
+                    new_path = line[4:].split("\t")[0].strip()
+                index += 1
+            rel = (new_path if new_path and new_path != "/dev/null" else old_path) or ""
+            for prefix in ("a/", "b/"):
+                if rel.startswith(prefix):
+                    rel = rel[len(prefix):]
+            if not rel:
+                return 1, "cannot determine target path in patch"
+            target = work / rel
+            original = target.read_text(encoding="utf-8").splitlines() if target.exists() else []
+            result_lines = []
+            position = 0
+            while index < len(lines):
+                line = lines[index]
+                match = re.match(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
+                if not match:
+                    index += 1
+                    continue
+                old_start = int(match.group(1))
+                if old_start > 0:
+                    old_start -= 1
+                while position < old_start and position < len(original):
+                    result_lines.append(original[position])
+                    position += 1
+                index += 1
+                while index < len(lines) and not lines[index].startswith("@@"):
+                    hunk_line = lines[index]
+                    if hunk_line.startswith(" "):
+                        if position < len(original):
+                            result_lines.append(original[position])
+                        position += 1
+                    elif hunk_line.startswith("-"):
+                        position += 1
+                    elif hunk_line.startswith("+"):
+                        result_lines.append(hunk_line[1:])
+                    elif hunk_line.startswith("\\ No newline"):
+                        pass
+                    else:
+                        break
+                    index += 1
+            result_lines.extend(original[position:])
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text("\n".join(result_lines) + "\n", encoding="utf-8")
+    except Exception as exc:
+        return 1, "python patch apply failed: {}: {}".format(type(exc).__name__, exc)
+    return 0, ""
+
+
+def apply_patch(work: Path, patch_path: Path) -> tuple[int, str, str]:
+    if shutil.which("git"):
+        run(["git", "init", "-q"], cwd=work)
+        applied, _ = run(["git", "apply", "--whitespace=nowarn", str(patch_path)], cwd=work)
+        if applied.returncode == 0:
+            return 0, "", "git-apply"
+        git_error = (applied.stderr or applied.stdout)[-2000:]
+        code, error = _apply_unified_diff_python(work, patch_path)
+        if code == 0:
+            return 0, "", "python-unified"
+        return 1, "git: {}; python: {}".format(git_error, error), "failed"
+    code, error = _apply_unified_diff_python(work, patch_path)
+    return code, error, "python-unified" if code == 0 else "failed"
+
+
+def _load_audit_tool():
+    path = Path(__file__).resolve().parent / "audit.py"
+    spec = importlib.util.spec_from_file_location("searchmend_audit_tool", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def run_grading(mode: str, patch: str | None, data_dir: Path, log_dir: Path | None) -> tuple[dict, int]:
     ensure_data(data_dir)
     tmp = Path(tempfile.mkdtemp(prefix="searchmend-grade-"))
@@ -134,12 +223,31 @@ def run_grading(mode: str, patch: str | None, data_dir: Path, log_dir: Path | No
         "data": str(data_dir),
     }
     if patch:
-        init, _ = run(["git", "init", "-q"], cwd=work)
-        applied, _ = run(["git", "apply", "--whitespace=nowarn", str(Path(patch).resolve())], cwd=work)
-        result["patch_apply_exit"] = applied.returncode
-        if applied.returncode != 0:
-            result["patch_apply_error"] = (applied.stderr or applied.stdout)[-2000:]
+        apply_exit, apply_error, method = apply_patch(work, Path(patch).resolve())
+        result["patch_apply_exit"] = apply_exit
+        result["patch_apply_method"] = method
+        if apply_exit != 0:
+            result["patch_apply_error"] = apply_error
             return result, 1
+    audit_tool = _load_audit_tool()
+    audit_result = audit_tool.audit_manifest(REPO_ROOT / "tools" / "starter_manifest.json", work)
+    result["audit"] = {
+        "clean": audit_result["clean"],
+        "allowed_changed": audit_result.get("allowed_changed", []),
+        "violations": audit_result["violations"],
+        "audited_starter_files": audit_result.get("audited_starter_files", 0),
+    }
+    if log_dir is not None:
+        log_dir.mkdir(parents=True, exist_ok=True)
+        (log_dir / "audit-{}.json".format(mode)).write_text(json.dumps(audit_result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if not audit_result["clean"]:
+        result["passed"] = False
+        result["score"] = 0
+        result["exit_code"] = 1
+        result["audit"]["blocked"] = True
+        if log_dir is not None:
+            (log_dir / "grade-{}.log".format(mode)).write_text("audit blocked grading:\n" + json.dumps(audit_result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return result, 1
     env = dict(os.environ)
     env["PYTHONPATH"] = str(work)
     env["SEARCHMEND_DATA"] = str(data_dir)
@@ -172,7 +280,7 @@ def main(argv=None) -> int:
     parser.add_argument("--empty", action="store_true", help="grade the untouched starter (must fail)")
     parser.add_argument("--data", default=str(DEFAULT_DATA))
     parser.add_argument("--json-out")
-    parser.add_argument("--log-dir", default=str(REPO_ROOT / "evidence" / "logs"))
+    parser.add_argument("--log-dir", default=None)
     parser.add_argument("--keep-temp", action="store_true")
     args = parser.parse_args(argv)
     if sum(bool(flag) for flag in (args.quick, args.solution, args.empty)) > 1:
