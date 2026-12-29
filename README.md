@@ -113,7 +113,7 @@ All mutants and results are in `mutants/mutants.json`, `mutants/results.json` an
 - Trial 01 ran in an isolated starter copy (no reference patch, hidden tests, mutants or grader): provider requested `opencode2738215720` (session header observed `cw-workbuddy`), model `deepseek-v4.1-flash`, reasoning effort `high`, session `165458ec-4a9c-4891-8317-77ba31036a61`.
 - Session-derived usage: 102,525 input, 120,063 output, 2,021,120 cache-read, 2,243,708 total tokens, 33 steps; wall clock 2026-12-29T13:20:16Z to 14:00:59Z. The harness did not expose a per-request API id; the session id is recorded. No values are estimated.
 - Candidate changed only the three allowed modules; static audit clean; hidden suite 27/27 OK, score 100 (`trials/trial-01/logs/grade-solution.log`). The trial failure-retention case does not apply because no failure was observed.
-- Independent verifier review (AI, not human sign-off) is in `trials/trial-01/independent-verifier-review.md`, with the delivery agent's fixes in `verifier-review-resolution.md`. Its major findings on Docker leakage, verifier wiring, audit enforcement and import-alias overfitting were addressed; remaining boundaries are listed below.
+- Independent verifier review (AI, not human sign-off) is in `trials/trial-01/independent-verifier-review.md`, with the delivery agent's fixes in `verifier-review-resolution.md`. Its major findings on Docker leakage, verifier wiring, audit enforcement and import-alias overfitting were addressed. The R2 addendum (trials/trial-01/independent-verifier-review-r2.md) reports no remaining blocker and only the disclosed depth/horizon risk (M3) plus documented residuals; remaining boundaries are listed below.
 
 ## Acceptance criteria mapping
 

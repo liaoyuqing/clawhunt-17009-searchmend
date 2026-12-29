@@ -39,7 +39,7 @@ No trial failure was observed, so none is retained. The model's final report is 
 
 ## Independent review
 
-`independent-verifier-review.md` is the independent AI verifier's review snapshot (2026-12-29T21:57:30+08:00) with local paths masked in this committed copy. `verifier-review-resolution.md` lists the delivery agent's fixes and remaining boundaries. Independent AI review is **not** human sign-off.
+`independent-verifier-review.md` is the independent AI verifier's review snapshot (2026-12-29T21:57:30+08:00) with local paths masked in this committed copy. `verifier-review-resolution.md` lists the delivery agent's fixes and remaining boundaries. An R2 addendum (independent-verifier-review-r2.md, 2026-12-29T23:07:55+08:00) records that blocker B1 and majors M1/M2/M4 are resolved with no remaining blocker; M3 (depth/horizon framing) remains a disclosed major requirements-fit risk. Independent AI review is **not** human sign-off.
 
 ## Notes and boundaries
 

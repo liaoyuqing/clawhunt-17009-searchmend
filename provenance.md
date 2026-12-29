@@ -114,17 +114,17 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 386,
+      "bytes": 325,
       "license": "CC0-1.0",
       "path": "evidence/logs/audit-empty.json",
-      "sha256": "efc03bce6160cc42fae9fe2e518be9c6aceae31260f16f70efc33fe20d33f40a",
+      "sha256": "1533938840c663b1f473cd971d4ce3a49c48a85531d92a11546c3fb286e5edce",
       "source": "original-synthetic"
     },
     {
-      "bytes": 570,
+      "bytes": 501,
       "license": "CC0-1.0",
       "path": "evidence/logs/audit-solution.json",
-      "sha256": "1245e08757b5d524a69c487766b97809ce9149ce0c39fec0e1ef364618a0d6a3",
+      "sha256": "3d51cb697c362a846e8134b0b975ebea79e8162cf9e6c8946efbefcb2ddf52fe",
       "source": "original-synthetic"
     },
     {
@@ -240,10 +240,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 14172,
+      "bytes": 14343,
       "license": "CC0-1.0",
       "path": "README.md",
-      "sha256": "450919f1d6602cedc7c9d4ba11111e4de9e4241282b76465e9bc31473dba2803",
+      "sha256": "e8bf4c5b48e6716760edae09b90bdfc1a07bd64d93f2445cca0d635b5ab43bc7",
       "source": "original-synthetic"
     },
     {
@@ -709,6 +709,13 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
+      "bytes": 6666,
+      "license": "CC0-1.0",
+      "path": "trials/trial-01/independent-verifier-review-r2.md",
+      "sha256": "c3c937b9918c4cbfc3ea866956857e426d91c11f1237593df34d8349fd3565f6",
+      "source": "original-synthetic"
+    },
+    {
       "bytes": 16612,
       "license": "CC0-1.0",
       "path": "trials/trial-01/independent-verifier-review.md",
@@ -723,10 +730,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 3925,
+      "bytes": 4163,
       "license": "CC0-1.0",
       "path": "trials/trial-01/README.md",
-      "sha256": "5d6c9a9e28988972b3bd83a3e5c9638d84e9406293bd5dc493b185f8e5169322",
+      "sha256": "91eb1a6a8c274f792eb62ff139990a1089b4aa7e2e7f2f6892bef01a96d8c3d0",
       "source": "original-synthetic"
     },
     {
@@ -898,10 +905,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 3579,
+      "bytes": 4186,
       "license": "CC0-1.0",
       "path": "trials/trial-01/verifier-review-resolution.md",
-      "sha256": "22876e3dae51388935b7d698a3aaf14df8da4da807feef264cbc3d0bb721bf33",
+      "sha256": "ead819a03517e4a977ea6347a93e460c1b0ac18269026d06e3d30d81982bd288",
       "source": "original-synthetic"
     }
   ],

@@ -19,3 +19,9 @@ Review snapshot: 2026-12-29T21:57:30+08:00 (report in `independent-verifier-revi
 | n3 floating base image tag | Fixed: both Dockerfiles pin `python:3.11-slim@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d`. |
 
 Re-verification after these fixes is requested from the same independent verifier; its addendum, if produced, is stored alongside this file.
+
+## R2 addendum (review timestamp 2026-12-29T23:07:55+08:00)
+
+- Independent verifier re-ran its checks on commit 249f803 and reported: prior blocker B1 and majors M1/M2/M4 RESOLVED; no remaining blocker; only M3 (depth/horizon framing, already disclosed) remains as a major requirements-fit risk.
+- Its reported minor residual (absolute forward-slash paths in evidence/logs/audit-solution.json and audit-empty.json) was fixed by recording the manifest as the relative path tools/starter_manifest.json.
+- R2 report is stored as independent-verifier-review-r2.md. Independent AI review is not human sign-off.
