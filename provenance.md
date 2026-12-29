@@ -37,6 +37,13 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
+      "bytes": 19,
+      "license": "CC0-1.0",
+      "path": ".gitattributes",
+      "sha256": "d60f352d0db1404c70afb4bb8b2ca3fd1c610572aa40720e8a0b7baa7885418c",
+      "source": "original-synthetic"
+    },
+    {
       "bytes": 54,
       "license": "CC0-1.0",
       "path": ".gitignore",
