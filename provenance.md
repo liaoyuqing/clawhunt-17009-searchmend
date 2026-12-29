@@ -527,10 +527,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 3127,
+      "bytes": 3041,
       "license": "CC0-1.0",
       "path": "tools/starter_manifest.json",
-      "sha256": "0e6781b139e06d876e85d7001bbac4f04b0526360aea203fd7a70a0f9280aaac",
+      "sha256": "18029cd54de082a7e1bf001c1988042e81eccbd1f997a612e678efb78aeb89b1",
       "source": "original-synthetic"
     },
     {
