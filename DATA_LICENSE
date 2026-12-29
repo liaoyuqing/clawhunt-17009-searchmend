@@ -1,0 +1,16 @@
+CC0 1.0 Universal (SPDX: CC0-1.0)
+
+The task text, documentation, synthetic data descriptions, milestones, trial
+records, audit records and other non-code materials in this repository are
+dedicated to the public domain under CC0 1.0 Universal.
+
+To the extent possible under law, the authors have waived all copyright and
+related or neighboring rights to these materials. You may copy, modify,
+distribute and perform the work, even for commercial purposes, all without
+asking permission. See https://creativecommons.org/publicdomain/zero/1.0/
+
+Additional client grant: the client is granted a perpetual, worldwide,
+non-exclusive, royalty-free right to use, reproduce, modify, adapt,
+redistribute and exploit the complete deliverable for AI model training,
+fine-tuning, evaluation and benchmarking, including derivative works.
+All data in this package is synthetic; nothing is real production data.

@@ -1,0 +1,102 @@
+{
+  "schema": "searchmend-mutants-v1",
+  "description": "Eight semantic mutations of the reference repair implementation; each must be killed by at least one hidden test.",
+  "mutants": [
+    {
+      "id": "M1",
+      "name": "index_rollback_ignores_shard_checksums",
+      "target": "searchmend/repair.py",
+      "description": "Index rollback only checks publish_complete and ignores shard checksum verification, so it can select a corrupt build.",
+      "replacements": [
+        {
+          "old": "        if (record.get(\"publish_complete\") is True and shards and all(s.get(\"checksum\") == s.get(\"expected_checksum\") for s in shards)):",
+          "new": "        if record.get(\"publish_complete\") is True:"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "synonym_rollback_deletes_audit",
+      "target": "searchmend/repair.py",
+      "description": "Restoring synonyms truncates the append-only audit log before recording actions.",
+      "replacements": [
+        {
+          "old": "def _record_actions(root, incident_id, actions, ts):\n    for action in actions:",
+          "new": "def _record_actions(root, incident_id, actions, ts):\n    if any(action.get(\"area\") == \"synonyms\" for action in actions):\n        (Path(root) / \"audit.jsonl\").write_text(\"\", encoding=\"utf-8\")\n    for action in actions:"
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "feature_recompute_ignores_query_time_watermark",
+      "target": "searchmend/repair.py",
+      "description": "Recomputed feature rows stamp the window end instead of a point-in-time watermark, leaking future data.",
+      "replacements": [
+        {
+          "old": "                rows[query[\"query_id\"]] = {\"computed\": True, \"as_of\": iso(floor_seconds(qts, step))}",
+          "new": "                rows[query[\"query_id\"]] = {\"computed\": True, \"as_of\": manifest[\"window\"][\"end\"]}"
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "ranking_pointer_switch_not_atomic",
+      "target": "searchmend/repair.py",
+      "description": "The ranking pointer is persisted in an early partial state write before the final verified state write.",
+      "replacements": [
+        {
+          "old": "        write_ts = now or utcnow()\n        save_state(root, working)",
+          "new": "        write_ts = now or utcnow()\n        if any(action.get(\"area\") == \"ranking\" for action in actions):\n            partial = copy.deepcopy(state)\n            partial[\"ranking\"][\"pointer\"] = manifest[\"approved\"][\"ranking\"][\"version\"]\n            save_state(root, partial)\n        save_state(root, working)"
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "bucket_hash_omits_user_id",
+      "target": "searchmend/repair.py",
+      "description": "Bucket rebuild hashes the experiment and version but drops the user id, collapsing assignment stability.",
+      "replacements": [
+        {
+          "old": "            rebuilt[user_id] = {\"bucket\": stable_bucket(experiment_id, user_id, target_version, count), \"hash_version\": target_version}",
+          "new": "            rebuilt[user_id] = {\"bucket\": stable_bucket(experiment_id, \"\", target_version, count), \"hash_version\": target_version}"
+        }
+      ]
+    },
+    {
+      "id": "M6",
+      "name": "cache_cleanup_removes_current_version_entries",
+      "target": "searchmend/repair.py",
+      "description": "Cache cleanup clears every entry, including entries already on the approved key version.",
+      "replacements": [
+        {
+          "old": "        working[\"cache\"][\"entries\"] = kept",
+          "new": "        working[\"cache\"][\"entries\"] = {}"
+        }
+      ]
+    },
+    {
+      "id": "M7",
+      "name": "recompute_overwrites_query_log",
+      "target": "searchmend/repair.py",
+      "description": "A simulated recomputation result is appended to the raw query log, destroying the immutable evidence log.",
+      "replacements": [
+        {
+          "old": "        write_ts = now or utcnow()\n        save_state(root, working)\n        _record_actions(root, incident_id, actions, write_ts)",
+          "new": "        write_ts = now or utcnow()\n        save_state(root, working)\n        with open(Path(root) / \"query_logs.jsonl\", \"a\", encoding=\"utf-8\") as extra_log:\n            extra_log.write(canonical_json({\"query_id\": \"recomputed\", \"incident_id\": incident_id}) + \"\\n\")\n        _record_actions(root, incident_id, actions, write_ts)"
+        }
+      ]
+    },
+    {
+      "id": "M8",
+      "name": "repair_actions_missing_timestamp",
+      "target": "searchmend/repair.py",
+      "description": "Audit entries for repair actions are written without a timestamp.",
+      "replacements": [
+        {
+          "old": "        append_audit(root, {\"ts\": ts, \"incident_id\": incident_id, \"kind\": \"action\", \"area\": action[\"area\"], \"action\": action[\"action\"], \"detail\": action[\"detail\"]})",
+          "new": "        append_audit(root, {\"ts\": None, \"incident_id\": incident_id, \"kind\": \"action\", \"area\": action[\"area\"], \"action\": action[\"action\"], \"detail\": action[\"detail\"]})"
+        }
+      ]
+    }
+  ]
+}
