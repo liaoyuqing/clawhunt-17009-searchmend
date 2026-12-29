@@ -79,10 +79,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 547,
+      "bytes": 524,
       "license": "CC0-1.0",
       "path": "evidence/audit-reference.json",
-      "sha256": "477d82b4e4ef1cf92f16de23882e6b27a34725d8da79b231d6f132db2aff6099",
+      "sha256": "fe0bdb187b3c761dec6a6378fe4db69c11728d97100c8b756359c6bad159ca94",
       "source": "original-synthetic"
     },
     {
@@ -534,10 +534,10 @@ This repository contains the SearchMend task package: a synthetic search and rec
       "source": "original-synthetic"
     },
     {
-      "bytes": 472,
+      "bytes": 495,
       "license": "CC0-1.0",
       "path": "trials/trial-01/audit-trial.json",
-      "sha256": "df206b639cbee72238e2d86357886a5c7597d610a352d9b91fe66867cfd61ae0",
+      "sha256": "9072cd973c73bafb4a947834f05921c31b47a9fd797190dbabab2b55a4841223",
       "source": "original-synthetic"
     },
     {

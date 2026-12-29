@@ -1,7 +1,7 @@
 {
   "clean": true,
   "mode": "manifest",
-  "manifest": "E:/AI接单/Clawhunt/delivery/work/17009/repo/tools/starter_manifest.json",
+  "manifest": "tools/starter_manifest.json",
   "violations": [],
   "changed_files": [
     "searchmend/checks.py",
